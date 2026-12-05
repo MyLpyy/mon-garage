@@ -34,6 +34,14 @@ Electron, HTML/CSS/JS vanilla, SQLite via better-sqlite3, electron-builder (NSIS
 - `shell.openExternal` limité aux URL http/https.
 - Aucun secret dans le code ni dans le dépôt.
 
+## Canaux IPC (état étape 2)
+| Canal | Rôle | Validation |
+|---|---|---|
+| `app:get-version` | Renvoie la version de l'application | Appelant = fenêtre principale |
+| `shell:open-external` | Ouvre un lien dans le navigateur | Appelant de confiance, URL http/https uniquement |
+
+Autres protections : navigation interne bloquée (`will-navigate`), ouverture de fenêtres refusée (sauf lien http/https envoyé au navigateur), webviews interdites, permissions Chromium refusées, `sandbox: true`.
+
 ## Données
 Base SQLite dans `userData`. Migrations versionnées dans `migrations/` (table de suivi de version).
 Tables : vehicles, maintenance_logs, maintenance_plans, goals, parts, attachments, settings, templates.
