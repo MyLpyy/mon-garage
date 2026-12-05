@@ -1,11 +1,13 @@
 'use strict';
 
-const { app, BrowserWindow, session, shell } = require('electron');
+const { app, BrowserWindow, dialog, session, shell } = require('electron');
 const path = require('path');
 const { registerIpc, isSafeExternalUrl } = require('./ipc');
+const { openDatabase } = require('./db');
 
 const isDev = process.argv.includes('--dev');
 let mainWindow = null;
+let db = null;
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -59,12 +61,30 @@ app.whenReady().then(() => {
     callback(false);
   });
 
-  registerIpc(() => mainWindow);
+  try {
+    db = openDatabase(path.join(app.getPath('userData'), 'mon-garage.db'));
+  } catch (err) {
+    dialog.showErrorBox('Erreur de base de données', err.message);
+    app.quit();
+    return;
+  }
+
+  registerIpc(
+    () => mainWindow,
+    () => db
+  );
   createWindow();
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
+});
+
+app.on('before-quit', () => {
+  if (db) {
+    db.close();
+    db = null;
+  }
 });
 
 app.on('window-all-closed', () => {

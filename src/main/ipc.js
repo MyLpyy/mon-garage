@@ -1,6 +1,7 @@
 'use strict';
 
 const { app, ipcMain, shell } = require('electron');
+const { getDbStatus } = require('./db');
 
 function isSafeExternalUrl(value) {
   if (typeof value !== 'string' || value.length === 0 || value.length > 2048) {
@@ -14,7 +15,7 @@ function isSafeExternalUrl(value) {
   }
 }
 
-function registerIpc(getMainWindow) {
+function registerIpc(getMainWindow, getDb) {
   const isTrusted = (event) => {
     const win = getMainWindow();
     return Boolean(win) && event.sender === win.webContents;
@@ -23,6 +24,11 @@ function registerIpc(getMainWindow) {
   ipcMain.handle('app:get-version', (event) => {
     if (!isTrusted(event)) throw new Error('Appelant non autorisé');
     return app.getVersion();
+  });
+
+  ipcMain.handle('db:get-status', (event) => {
+    if (!isTrusted(event)) throw new Error('Appelant non autorisé');
+    return getDbStatus(getDb());
   });
 
   ipcMain.handle('shell:open-external', async (event, url) => {

@@ -31,6 +31,13 @@ Mode développement (ouvre les outils de développement) :
 
     npm run dev
 
+## Données
+La base SQLite `mon-garage.db` est créée automatiquement dans le dossier de données de l'application (`%APPDATA%\mon-garage`). Le schéma est géré par des migrations versionnées (dossier `migrations/`).
+
+Test rapide de la couche base de données :
+
+    npm run test:db
+
 ## Documentation
 - [Spécifications](docs/SPECS.md)
 - [Architecture](docs/ARCHITECTURE.md)
