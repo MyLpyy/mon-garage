@@ -1,0 +1,19 @@
+{
+  "name": "mon-garage",
+  "version": "0.1.0",
+  "description": "Application de bureau Windows de suivi d'entretien de motos et de voitures",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "author": "Mylpyy",
+  "license": "MIT",
+  "private": true,
+  "devDependencies": {
+    "electron": "^45.6.1"
+  }
+}
