@@ -17,6 +17,12 @@ Champs communs : marque, modèle, année, km actuel, photo, notes.
 - Moto : cylindrée, transmission (chaîne, cardan, courroie), pas de chaîne, pneus avant/arrière, pressions, type d'huile, capacité d'huile, refroidissement.
 - Voiture : motorisation (essence, diesel, hybride, électrique), boîte de vitesses, taille des pneus, pressions, type d'huile, capacité d'huile, type de filtre.
 Les champs spécifiques sont stockés dans la colonne JSON `specs_json`, avec un formulaire différent par type.
+Détail des champs spécifiques (stockés dans `specs_json`, tous facultatifs) :
+- Moto : cylindrée (cm³), transmission (chaîne, cardan, courroie), pas de chaîne, pneu avant, pneu arrière, pression avant et arrière (bar), type d'huile, capacité d'huile (L), refroidissement (air, air/huile, liquide).
+- Voiture : motorisation (essence, diesel, hybride, électrique), boîte (manuelle, automatique, robotisée), taille des pneus, pression avant et arrière (bar), type d'huile, capacité d'huile (L), type de filtre.
+- La photo du véhicule est copiée dans `userData/photos/` sous un nom aléatoire (jpg, png, webp, 50 Mo maximum).
+- Tant que le calcul des échéances n'existe pas (étape 6), les cartes affichent le badge neutre « Non suivi ».
+
 
 ## 4. Modèle de données (SQLite, migrations versionnées)
 vehicles, maintenance_logs, maintenance_plans, goals, parts, attachments, settings, templates (détail dans ARCHITECTURE.md).
