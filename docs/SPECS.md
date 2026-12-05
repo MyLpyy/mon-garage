@@ -21,6 +21,13 @@ Les champs spécifiques sont stockés dans la colonne JSON `specs_json`, avec un
 ## 4. Modèle de données (SQLite, migrations versionnées)
 vehicles, maintenance_logs, maintenance_plans, goals, parts, attachments, settings, templates (détail dans ARCHITECTURE.md).
 Règle : l'échéance est calculée dans le code, jamais stockée.
+Conventions de données :
+- Dates en texte ISO (AAAA-MM-JJ), montants en euros.
+- `goals.priorite` : 1 (haute) à 3 (basse), 2 par défaut.
+- Entretiens créés depuis un modèle : `derniere_date` et `dernier_km` vides tant que l'utilisateur n'a rien renseigné.
+- Le type d'un véhicule (moto ou voiture) ne change pas après sa création.
+- Valeurs des modèles d'entretien : génériques, à adapter au manuel du constructeur.
+
 
 ## 5. Calcul des échéances
 reste_km = (dernier_km + intervalle_km) - km_actuel
