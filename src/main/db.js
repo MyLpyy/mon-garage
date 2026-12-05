@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const Database = require('better-sqlite3');
+const { sanitizeSpecs, isValidPhotoPath } = require('./specs');
 
 const MIGRATIONS_DIR = path.join(__dirname, '..', '..', 'migrations');
 const VEHICLE_TYPES = ['moto', 'voiture'];
@@ -80,10 +81,11 @@ function validateVehicle(input) {
   if (!input || typeof input !== 'object') throw new Error('Données du véhicule invalides');
   if (!VEHICLE_TYPES.includes(input.type)) throw new Error('Type de véhicule invalide');
 
-  const specs = input.specs === undefined || input.specs === null ? {} : input.specs;
-  if (typeof specs !== 'object' || Array.isArray(specs)) throw new Error('Caractéristiques invalides');
-  const specsJson = JSON.stringify(specs);
-  if (specsJson.length > 10000) throw new Error('Caractéristiques trop volumineuses');
+  const photoPath =
+    input.photo_path === undefined || input.photo_path === null || input.photo_path === ''
+      ? null
+      : input.photo_path;
+  if (photoPath !== null && !isValidPhotoPath(photoPath)) throw new Error('Chemin de photo invalide');
 
   return {
     type: input.type,
@@ -91,8 +93,8 @@ function validateVehicle(input) {
     modele: requiredText(input.modele, 'Modèle', 60),
     annee: integerInRange(input.annee, 'Année', 1885, 2100),
     km_actuel: integerInRange(input.km_actuel ?? 0, 'Kilométrage', 0, 10000000),
-    photo_path: optionalText(input.photo_path, 'Photo', 500),
-    specs_json: specsJson,
+    photo_path: photoPath,
+    specs_json: JSON.stringify(sanitizeSpecs(input.type, input.specs)),
     notes: optionalText(input.notes, 'Notes', 5000)
   };
 }

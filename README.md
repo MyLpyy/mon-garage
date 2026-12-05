@@ -2,7 +2,7 @@
 
 Application de bureau Windows pour suivre l'entretien de tes motos et voitures : historique, entretiens prévus, objectifs et pièces, documents. Fonctionne hors-ligne, tes données restent sur ton PC.
 
-> Statut : en cours de développement (V1).
+> Statut : en cours de développement (V1). Disponible : gestion du garage (ajout, modification et suppression de motos et voitures, avec photo).
 
 ## Fonctionnalités prévues
 - Garage de véhicules avec badges OK / Bientôt / En retard

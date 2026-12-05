@@ -40,6 +40,12 @@ Electron, HTML/CSS/JS vanilla, SQLite via better-sqlite3, electron-builder (NSIS
 | `app:get-version` | Renvoie la version de l'application | Appelant = fenêtre principale |
 | `shell:open-external` | Ouvre un lien dans le navigateur | Appelant de confiance, URL http/https uniquement |
 | `db:get-status` | Version du schéma, nombre de véhicules et de modèles | Appelant = fenêtre principale |
+| `vehicles:get-spec-schema` | Schéma des champs moto/voiture (sert à construire les formulaires) | Appelant de confiance |
+| `vehicles:list`, `vehicles:get` | Lecture des véhicules, avec miniature | Appelant de confiance, id validé |
+| `vehicles:create`, `vehicles:update` | Écriture d'un véhicule | Données validées et nettoyées côté main |
+| `vehicles:remove` | Suppression d'un véhicule et de sa photo | Appelant de confiance, id validé |
+| `vehicles:pick-photo` | Dialogue natif et copie d'une photo | Extension, taille, contenu réel vérifiés |
+| `vehicles:discard-photo` | Supprime une photo choisie mais non enregistrée | Chemin validé, photo non utilisée |
 
 Autres protections : navigation interne bloquée (`will-navigate`), ouverture de fenêtres refusée (sauf lien http/https envoyé au navigateur), webviews interdites, permissions Chromium refusées, `sandbox: true`.
 
@@ -59,6 +65,15 @@ Tables : vehicles, maintenance_logs, maintenance_plans, goals, parts, attachment
 - Clés étrangères activées. Supprimer un véhicule supprime en cascade ses entretiens, plans, objectifs, pièces et pièces jointes (hors fichiers sur disque, traités à l'étape 5).
 - better-sqlite3 13 utilise N-API avec binaires précompilés : pas de rebuild Electron. À l'étape 11, le fichier natif `.node` devra être exclu de l'archive asar (`asarUnpack`).
 - Le nom du dossier de données découle du `name` de `package.json`. Il ne doit pas changer, sinon les données ne seront plus retrouvées.
+
+## Page Garage (état étape 4)
+- Le renderer utilise des scripts classiques (`dom.js`, `vehicle-form.js`, `garage.js`, `app.js`) partageant l'espace de noms `MG`. Aucun HTML n'est construit par concaténation : tout passe par `MG.h()` et `textContent`.
+- Les canaux de données renvoient `{ ok: true, data }` ou `{ ok: false, error }` : le renderer affiche le message sans exception IPC.
+- `src/main/specs.js` est la source unique des champs spécifiques : il valide côté main et fournit le schéma des formulaires au renderer.
+- Photos de véhicule : `userData/photos/<uuid>.<ext>`, chemin relatif stocké dans `vehicles.photo_path` et validé par une expression régulière stricte. Le nom d'origine n'est jamais réutilisé. Les miniatures (480 px, JPEG) sont générées côté main et envoyées en data URL, ce qui évite d'ouvrir la CSP aux fichiers locaux.
+- Les photos de véhicule sont distinctes des pièces jointes (étape 5). L'export de sauvegarde (étape 9) devra inclure `photos/`.
+- Le dossier `photos/` n'est pas touché par la suppression en cascade SQL : `vehicles:remove` supprime le fichier.
+
 
 ## Fichiers joints
 Copie dans `userData/attachments/<vehicle_id>/`, noms nettoyés, extensions jpg/png/webp/pdf, 50 Mo max.

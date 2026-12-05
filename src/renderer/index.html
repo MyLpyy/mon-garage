@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="sombre">
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy"
@@ -9,13 +9,37 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <main class="accueil">
-    <h1>Mon garage</h1>
-    <p>Suivi d'entretien de motos et de voitures.</p>
-    <p class="version">Version : <span id="version">...</span></p>
-    <p class="version">Base : <span id="db-status">...</span></p>
-    <button id="btn-depot" type="button">Ouvrir le dépôt GitHub</button>
-  </main>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-icone" aria-hidden="true">🔧</span>
+        <span class="brand-texte">Mon garage</span>
+      </div>
+      <nav class="nav">
+        <button class="nav-item actif" type="button" aria-current="page">
+          <span class="nav-icone" aria-hidden="true">🏍️</span>
+          <span class="nav-label">Garage</span>
+        </button>
+      </nav>
+      <div class="sidebar-pied">v<span id="version">…</span></div>
+    </aside>
+
+    <main class="contenu">
+      <header class="entete">
+        <h1>Garage</h1>
+        <button id="btn-ajouter" class="btn btn-primaire" type="button">+ Ajouter un véhicule</button>
+      </header>
+      <p id="message" class="message" role="alert" hidden></p>
+      <section id="garage" class="grille" aria-label="Véhicules"></section>
+    </main>
+  </div>
+
+  <dialog id="dialog-form" class="dialogue"></dialog>
+  <dialog id="dialog-confirm" class="dialogue dialogue-petit"></dialog>
+
+  <script src="js/dom.js"></script>
+  <script src="js/vehicle-form.js"></script>
+  <script src="js/garage.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

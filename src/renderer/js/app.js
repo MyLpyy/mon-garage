@@ -1,20 +1,18 @@
 'use strict';
 
-const DEPOT_URL = 'https://github.com/Mylpyy/mon-garage';
-
 async function init() {
   const version = await window.api.getVersion();
   document.getElementById('version').textContent = version;
 
-  const status = await window.api.getDbStatus();
-  document.getElementById('db-status').textContent =
-    `schéma v${status.schemaVersion}, ${status.vehicles} véhicule(s), ${status.templates} modèles d'entretien`;
+  const schema = await window.api.vehicles.getSpecSchema();
+  if (!schema.ok) throw new Error(schema.error);
 
-  document.getElementById('btn-depot').addEventListener('click', () => {
-    window.api.openExternal(DEPOT_URL);
-  });
+  await MG.garage.init(schema.data);
 }
 
 init().catch((err) => {
   console.error('Erreur au démarrage :', err);
+  const box = document.getElementById('message');
+  box.textContent = `Erreur au démarrage : ${err.message}`;
+  box.hidden = false;
 });
