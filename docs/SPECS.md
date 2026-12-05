@@ -1,0 +1,60 @@
+# Mon garage : Spécifications V1
+
+## 1. Objectif
+Application de bureau Windows, locale et hors-ligne, pour suivre l'entretien de motos et de voitures. Interface en français. Aucun backend, aucun compte, aucune synchronisation. Pas de mobile en V1.
+
+## 2. Périmètre V1
+- Garage : cartes de véhicules (photo, marque/modèle, km, dernier entretien, prochain entretien, badge OK / Bientôt / En retard). Ajout, modification, suppression avec confirmation.
+- Fiche véhicule à onglets : Résumé, Historique (filtrable), Entretien prévu, Objectifs et pièces, Documents.
+- Alertes d'échéances et tableau de bord.
+- Modèles d'entretien préremplis moto et voiture, modifiables.
+- Extras : graphiques de coûts, export CSV/PDF, export/import JSON (base + pièces jointes).
+
+Hors périmètre V1 : mobile, synchronisation, comptes, immatriculation, VIN.
+
+## 3. Véhicules
+Champs communs : marque, modèle, année, km actuel, photo, notes.
+- Moto : cylindrée, transmission (chaîne, cardan, courroie), pas de chaîne, pneus avant/arrière, pressions, type d'huile, capacité d'huile, refroidissement.
+- Voiture : motorisation (essence, diesel, hybride, électrique), boîte de vitesses, taille des pneus, pressions, type d'huile, capacité d'huile, type de filtre.
+Les champs spécifiques sont stockés dans la colonne JSON `specs_json`, avec un formulaire différent par type.
+
+## 4. Modèle de données (SQLite, migrations versionnées)
+vehicles, maintenance_logs, maintenance_plans, goals, parts, attachments, settings, templates (détail dans ARCHITECTURE.md).
+Règle : l'échéance est calculée dans le code, jamais stockée.
+
+## 5. Calcul des échéances
+reste_km = (dernier_km + intervalle_km) - km_actuel
+reste_jours = (derniere_date + intervalle_mois) - aujourd'hui
+L'échéance retenue est la première atteinte (km OU temps). Un seul intervalle renseigné suffit.
+Statuts : OK ; Bientôt (sous les seuils d'alerte) ; En retard (reste <= 0).
+Cas testés : un seul intervalle, fin de mois, km négatif refusé.
+
+## 6. Fichiers joints
+Dialogue natif de sélection, copie dans userData/attachments/<vehicle_id>/.
+Formats : jpg, png, webp, pdf. Taille maximale : 50 Mo par fichier.
+Noms nettoyés (protection contre le path traversal). Miniatures pour les photos. PDF ouverts avec l'application par défaut.
+
+## 7. Sécurité
+contextIsolation true, nodeIntegration false, preload.js exposant une API IPC minimale et validée, CSP stricte, liens externes via shell.openExternal limité à http/https. Aucun secret dans le dépôt.
+
+## 8. Design
+Thème sombre « atelier » : fond #121212, cartes #1c1c1e, accent #d32f2f, texte clair, barre latérale gauche, badges vert/orange/rouge, variables CSS, interface adaptée à la taille de fenêtre, thème clair optionnel.
+
+## 9. Qualité
+Jest pour la logique (échéances, validations), Playwright pour l'UI, GitHub Actions pour le build.
+
+## 10. Plan V1
+| Étape | Contenu |
+|---|---|
+| 0 | Prérequis |
+| 1 | Cadrage et dépôt |
+| 2 | Squelette Electron sécurisé |
+| 3 | SQLite et migrations |
+| 4 | Page Garage |
+| 5 | Fiche véhicule et historique |
+| 6 | Entretien prévu et échéances |
+| 7 | Objectifs et pièces |
+| 8 | Alertes et tableau de bord |
+| 9 | Export et sauvegarde |
+| 10 | Tests et finitions |
+| 11 | Build et release v1.0.0 |
