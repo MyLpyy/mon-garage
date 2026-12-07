@@ -1,5 +1,6 @@
 'use strict';
 
+const logsApi = require('./logs');
 const MAX_ID = Number.MAX_SAFE_INTEGER;
 const STATUTS_OBJECTIF = ['idee', 'a_acheter', 'commande', 'monte'];
 const STATUTS_PIECE = ['a_acheter', 'commande', 'recu', 'monte'];
@@ -153,6 +154,23 @@ function deletePart(db, partId) {
     return db.prepare('DELETE FROM parts WHERE id = ?').run(validateId(partId, 'Pièce')).changes > 0;
 }
 
+function markPartInstalled(db, partId, input) {
+    const id = validateId(partId, 'Pièce');
+    const part = getPart(db, id);
+    if (!part) return null;
+    if (part.log_id !== null) throw new Error("Cette pièce est déjà dans l'historique");
+    const goal = getGoal(db, part.goal_id);
+
+    const run = db.transaction(() => {
+        const log = logsApi.createLog(db, goal.vehicle_id, input);
+        db.prepare("UPDATE parts SET log_id = ?, statut = 'monte' WHERE id = ?").run(log.id, id);
+        return log;
+    });
+
+    const log = run();
+    return { log, part: getPart(db, id) };
+}
+
 /* ---------- Lecture et totaux ---------- */
 
 function listGoals(db, vehicleId) {
@@ -166,7 +184,12 @@ function listGoals(db, vehicleId) {
     if (goals.length === 0) return [];
 
     const parts = db
-        .prepare(`SELECT * FROM parts WHERE goal_id IN (${goals.map(() => '?').join(',')}) ORDER BY id`)
+        .prepare(
+            `SELECT p.*, l.date AS log_date
+       FROM parts p LEFT JOIN maintenance_logs l ON l.id = p.log_id
+       WHERE p.goal_id IN (${goals.map(() => '?').join(',')})
+       ORDER BY p.id`
+        )
         .all(...goals.map((g) => g.id));
 
     return goals.map((goal) => {
@@ -217,5 +240,6 @@ module.exports = {
     updatePart,
     deletePart,
     listGoals,
+    markPartInstalled,
     computeTotals
 };

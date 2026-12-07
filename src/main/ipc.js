@@ -240,6 +240,21 @@ function registerIpc(getMainWindow, getDb) {
 
   handleSafe('parts:remove', (partId) => goalsApi.deletePart(getDb(), partId));
 
+  handleSafe('parts:add-to-history', (partId, input) => {
+    const db = getDb();
+    const tokens = tokensOf(input);
+    const result = goalsApi.markPartInstalled(db, partId, input);
+    if (!result) throw new Error('Pièce introuvable');
+    let avertissement = null;
+    try {
+      attachments.commitStaged(db, result.log.vehicle_id, result.log.id, tokens);
+    } catch (err) {
+      attachments.discardStaged(tokens);
+      avertissement = `Entretien enregistré, mais les pièces jointes ont échoué : ${err.message}`;
+    }
+    return { ...withAttachments(db, result.log, avertissement), part: result.part };
+  });
+
   /* ---------- Pièces jointes ---------- */
 
   handleSafe('attachments:stage', () => attachments.stageFiles(getMainWindow()));

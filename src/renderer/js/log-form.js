@@ -19,7 +19,7 @@
         );
     }
 
-    MG.openLogForm = function openLogForm({ vehicle, log, suggestions, plan }) {
+    MG.openLogForm = function openLogForm({ vehicle, log, suggestions, plan, preset }) {
         return new Promise((resolve) => {
             const dialog = document.getElementById('dialog-form');
             const editing = Boolean(log);
@@ -75,6 +75,13 @@
             description.value = editing && log.description ? log.description : '';
             pieces.value = editing && log.pieces_utilisees ? log.pieces_utilisees : '';
             notes.value = editing && log.notes ? log.notes : '';
+
+            if (preset) {
+                type.value = preset.type || '';
+                description.value = preset.description || '';
+                pieces.value = preset.pieces_utilisees || '';
+                cout.value = preset.cout === null || preset.cout === undefined ? '' : preset.cout;
+            }
 
             /* Pièces jointes */
             const filesBox = h('div', { class: 'fichiers' });
@@ -143,7 +150,15 @@
             const form = h(
                 'form',
                 { class: 'formulaire', novalidate: true },
-                h('h2', { text: plan ? 'Marquer comme fait' : editing ? "Modifier l'entretien" : 'Ajouter un entretien' }),
+                h('h2', {
+                    text: plan
+                        ? 'Marquer comme fait'
+                        : preset
+                            ? "Ajouter le montage à l'historique"
+                            : editing
+                                ? "Modifier l'entretien"
+                                : 'Ajouter un entretien'
+                }),
                 h('p', { class: 'muted', text: `${vehicle.marque} ${vehicle.modele}` }),
                 erreur,
                 h(
@@ -183,10 +198,13 @@
                 };
 
                 submitButton.disabled = true;
+                
                 let res;
                 if (editing) res = await window.api.logs.update(log.id, payload);
                 else if (plan) res = await window.api.plans.markDone(plan.id, payload);
+                else if (preset && preset.partId) res = await window.api.parts.addToHistory(preset.partId, payload);
                 else res = await window.api.logs.create(vehicle.id, payload);
+
                 submitButton.disabled = false;
 
                 if (!res.ok) return showError(res.error);
