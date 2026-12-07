@@ -24,3 +24,16 @@ MG.h = function h(tag, attrs, ...children) {
 MG.formatKm = function formatKm(value) {
   return `${new Intl.NumberFormat('fr-FR').format(value)} km`;
 };
+
+// Met à jour les compteurs de l'en-tête.
+MG.updateStats = function updateStats(vehicles) {
+  const set = (id, value) => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = String(value);
+  };
+  const total = vehicles.length;
+  set('stat-total', total);
+  set('stat-motos', vehicles.filter((v) => v.type === 'moto').length);
+  set('stat-voitures', vehicles.filter((v) => v.type === 'voiture').length);
+  set('entete-resume', `Atelier · ${total} véhicule${total > 1 ? 's' : ''}`);
+};

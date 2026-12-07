@@ -4,6 +4,7 @@
   const { h, formatKm } = MG;
   const TYPE_LABEL = { moto: 'Moto', voiture: 'Voiture' };
   const TYPE_ICON = { moto: '🏍️', voiture: '🚗' };
+  const NB_CRANS = 12;
   let schema = null;
 
   function showMessage(text) {
@@ -48,38 +49,78 @@
     });
   }
 
+  function donnee(label, value) {
+    return h('div', {}, h('p', { class: 'etiquette', text: label }), h('p', { class: 'donnee-valeur', text: value }));
+  }
+
   function vehicleCard(vehicle) {
-    const photo = vehicle.thumbnail
-      ? h('img', { src: vehicle.thumbnail, alt: `${vehicle.marque} ${vehicle.modele}` })
-      : h('span', { 'aria-hidden': 'true', text: TYPE_ICON[vehicle.type] });
+    const nom = `${vehicle.marque} ${vehicle.modele}`;
+    const photo = h(
+      'div',
+      { class: 'carte-photo' },
+      vehicle.thumbnail
+        ? h('img', { src: vehicle.thumbnail, alt: nom })
+        : h('span', { 'aria-hidden': 'true', text: TYPE_ICON[vehicle.type] }),
+      h('div', { class: 'carte-degrade' }),
+      h(
+        'div',
+        { class: 'carte-titres' },
+        h('p', { class: 'etiquette accent-texte', text: `${TYPE_LABEL[vehicle.type]} · ${vehicle.annee}` }),
+        h('h3', { class: 'carte-titre', text: nom })
+      )
+    );
+
+    const crans = Array.from({ length: NB_CRANS }, () => h('span', { class: 'cran' }));
 
     return h(
       'article',
       { class: 'carte' },
-      h('div', { class: 'carte-photo' }, photo),
       h(
         'div',
-        { class: 'carte-corps' },
-        h('h3', { class: 'carte-titre', text: `${vehicle.marque} ${vehicle.modele}` }),
-        h('p', { class: 'muted', text: `${TYPE_LABEL[vehicle.type]} · ${vehicle.annee}` }),
+        { class: 'carte-interne' },
+        photo,
+        h(
+          'div',
+          { class: 'carte-donnees' },
+          donnee('Km', formatKm(vehicle.km_actuel)),
+          donnee('Année', String(vehicle.annee)),
+          donnee('Type', TYPE_LABEL[vehicle.type])
+        ),
+        h(
+          'div',
+          { class: 'jauge', 'data-statut': 'aucun' },
+          h(
+            'div',
+            { class: 'jauge-ligne' },
+            h('span', { class: 'etiquette', text: 'Entretien' }),
+            h('span', { class: 'badge', text: 'Non suivi' })
+          ),
+          h('div', { class: 'crans' }, crans)
+        ),
         h(
           'dl',
-          {},
-          h('dt', { text: 'Kilométrage' }),
-          h('dd', { text: formatKm(vehicle.km_actuel) }),
+          { class: 'carte-meta' },
           h('dt', { text: 'Dernier entretien' }),
           h('dd', { text: '—' }),
           h('dt', { text: 'Prochain entretien' }),
           h('dd', { text: '—' })
         ),
-        h('span', { class: 'badge badge-neutre', text: 'Non suivi' })
-      ),
-      h(
-        'div',
-        { class: 'carte-actions' },
-        h('button', { type: 'button', class: 'btn btn-secondaire btn-petit', text: 'Modifier', onclick: () => edit(vehicle) }),
-        h('button', { type: 'button', class: 'btn btn-secondaire btn-petit', text: 'Supprimer', onclick: () => remove(vehicle) })
+        h(
+          'div',
+          { class: 'carte-actions' },
+          h('button', { type: 'button', class: 'btn btn-contour btn-petit', text: 'Modifier', onclick: () => edit(vehicle) }),
+          h('button', { type: 'button', class: 'btn btn-discret btn-petit', text: 'Supprimer', onclick: () => remove(vehicle) })
+        )
       )
+    );
+  }
+
+  function addSlot() {
+    return h(
+      'button',
+      { type: 'button', class: 'carte-ajout', onclick: add },
+      h('span', { 'aria-hidden': 'true', text: '+' }),
+      h('span', { text: 'Nouveau véhicule' })
     );
   }
 
@@ -89,14 +130,14 @@
       showMessage(res.error);
       return;
     }
+    MG.updateStats(res.data);
     const grid = document.getElementById('garage');
-    if (res.data.length === 0) {
-      grid.replaceChildren(
-        h('p', { class: 'vide', text: 'Aucun véhicule pour le moment. Ajoute ta première moto ou voiture.' })
-      );
-      return;
+    const items = res.data.map(vehicleCard);
+    if (items.length === 0) {
+      items.push(h('p', { class: 'vide', text: 'Aucun véhicule pour le moment. Ajoute ta première moto ou voiture.' }));
     }
-    grid.replaceChildren(...res.data.map(vehicleCard));
+    items.push(addSlot());
+    grid.replaceChildren(...items);
   }
 
   async function add() {

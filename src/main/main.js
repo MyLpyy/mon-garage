@@ -16,7 +16,7 @@ function createWindow() {
     minWidth: 900,
     minHeight: 600,
     show: false,
-    backgroundColor: '#121212',
+    backgroundColor: '#0a0a0a',
     title: 'Mon garage',
     webPreferences: {
       preload: path.join(__dirname, '..', 'preload', 'preload.js'),

@@ -1,36 +1,71 @@
 <!DOCTYPE html>
 <html lang="fr" data-theme="sombre">
+
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+    content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mon garage</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
   <div class="app">
-    <aside class="sidebar">
-      <div class="brand">
-        <span class="brand-icone" aria-hidden="true">🔧</span>
-        <span class="brand-texte">Mon garage</span>
+    <aside id="rail" class="rail sans-anim" data-etat="deplie">
+      <div class="rail-haut">
+        <button id="rail-toggle" class="rail-logo" type="button" aria-expanded="true" aria-controls="rail-nav"
+          title="Réduire le menu (Ctrl+B)">
+          <span aria-hidden="true">MG</span>
+          <span class="sr-only">Réduire ou développer le menu</span>
+        </button>
+        <span class="rail-marque">Mon garage</span>
       </div>
-      <nav class="nav">
-        <button class="nav-item actif" type="button" aria-current="page">
-          <span class="nav-icone" aria-hidden="true">🏍️</span>
-          <span class="nav-label">Garage</span>
+
+      <nav id="rail-nav" class="rail-nav" aria-label="Navigation principale">
+        <button class="rail-item actif" type="button" aria-current="page" title="Garage">
+          <span class="rail-lettre" aria-hidden="true">G</span>
+          <span class="rail-libelle">Garage</span>
         </button>
       </nav>
-      <div class="sidebar-pied">v<span id="version">…</span></div>
+
+      <div class="rail-bas" title="Données stockées sur ton ordinateur">
+        <span class="point" aria-hidden="true"></span>
+        <span class="rail-version">v<span id="version">…</span></span>
+        <span class="rail-statut">Local</span>
+      </div>
     </aside>
 
     <main class="contenu">
       <header class="entete">
-        <h1>Garage</h1>
-        <button id="btn-ajouter" class="btn btn-primaire" type="button">+ Ajouter un véhicule</button>
+        <div>
+          <h1>Garage</h1>
+          <p id="entete-resume" class="etiquette accent-texte">Atelier · 0 véhicule</p>
+        </div>
+        <button id="btn-ajouter" class="btn btn-primaire" type="button">+ Ajouter</button>
       </header>
+
+      <section class="stats" aria-label="Résumé">
+        <article class="stat">
+          <p class="etiquette">Véhicules</p>
+          <p class="stat-valeur"><span id="stat-total">0</span><small>au garage</small></p>
+        </article>
+        <article class="stat">
+          <p class="etiquette">Motos</p>
+          <p class="stat-valeur"><span id="stat-motos">0</span><small>enregistrées</small></p>
+        </article>
+        <article class="stat">
+          <p class="etiquette">Voitures</p>
+          <p class="stat-valeur"><span id="stat-voitures">0</span><small>enregistrées</small></p>
+        </article>
+      </section>
+
+      <div class="section-titre">
+        <span class="etiquette">Véhicules</span>
+        <span class="filet"></span>
+      </div>
       <p id="message" class="message" role="alert" hidden></p>
-      <section id="garage" class="grille" aria-label="Véhicules"></section>
+      <section id="garage" class="grille" aria-label="Liste des véhicules"></section>
     </main>
   </div>
 
@@ -41,5 +76,7 @@
   <script src="js/vehicle-form.js"></script>
   <script src="js/garage.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/nav.js"></script>
 </body>
+
 </html>
