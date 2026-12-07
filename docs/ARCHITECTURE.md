@@ -54,6 +54,9 @@ Electron, HTML/CSS/JS vanilla, SQLite via better-sqlite3, electron-builder (NSIS
 | `plans:list` | Tâches d'entretien d'un véhicule avec échéance calculée | Appelant de confiance, id validé |
 | `plans:create`, `plans:update`, `plans:remove` | Gestion des tâches prévues | Données validées côté main |
 | `plans:mark-done` | Crée une entrée d'historique et met à jour la tâche (transaction) | Données validées, pièces jointes via jetons |
+| `goals:list` | Objectifs d'un véhicule avec pièces, totaux par objectif et totaux généraux | Appelant de confiance, id validé |
+| `goals:create`, `goals:update`, `goals:remove` | Gestion des objectifs | Données validées côté main |
+| `parts:create`, `parts:update`, `parts:remove` | Gestion des pièces | Données validées côté main, lien http/https uniquement |
 
 Autres protections : navigation interne bloquée (`will-navigate`), ouverture de fenêtres refusée (sauf lien http/https envoyé au navigateur), webviews interdites, permissions Chromium refusées, `sandbox: true`.
 
@@ -97,6 +100,13 @@ Tables : vehicles, maintenance_logs, maintenance_plans, goals, parts, attachment
 - Le renderer ne calcule rien : il reçoit `echeance` (statut, reste_km, reste_jours, échéances, critère retenu, fraction restante) pour chaque tâche, et `suivi` (statut, prochaine tâche) pour chaque véhicule.
 - Jauge des cartes : 12 crans remplis selon la part de l'intervalle déjà consommée pour la tâche la plus urgente.
 - Le test d'intégration `tests/plans-smoke.js` couvre la base ; Jest ne lance que les fichiers `*.test.js`.
+
+## Objectifs et pièces (état étape 7)
+- `src/main/goals.js` : validation, requêtes et calcul des totaux, sans dépendance à Electron (testé par `tests/goals-smoke.js`).
+- Les montants sont arrondis au centime côté main. Le tri place les objectifs montés en dernier.
+- Les liens sont validés deux fois : à l'enregistrement (`normalizeUrl`, http/https uniquement) et à l'ouverture (canal `shell:open-external`). Le renderer intercepte le clic sur le lien et passe par l'API ; la navigation interne reste bloquée.
+- Les statuts d'objectif et de pièce sont validés dans le code (pas de contrainte SQL pour les pièces).
+
 
 ## Fichiers joints
 Copie dans `userData/attachments/<vehicle_id>/`, noms nettoyés, extensions jpg/png/webp/pdf, 50 Mo max.

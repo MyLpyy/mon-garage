@@ -79,3 +79,37 @@ MG.decrireCritere = function decrireCritere(echeance) {
   if (echeance.critere === 'temps') return MG.resteJours(echeance.reste_jours);
   return '—';
 };
+
+
+MG.OBJECTIF_STATUTS = [
+  { value: 'idee', label: 'Idée' },
+  { value: 'a_acheter', label: 'À acheter' },
+  { value: 'commande', label: 'Commandé' },
+  { value: 'monte', label: 'Monté' }
+];
+
+MG.PIECE_STATUTS = [
+  { value: 'a_acheter', label: 'À acheter' },
+  { value: 'commande', label: 'Commandée' },
+  { value: 'recu', label: 'Reçue' },
+  { value: 'monte', label: 'Montée' }
+];
+
+MG.PRIORITES = [
+  { value: 1, label: 'Haute' },
+  { value: 2, label: 'Normale' },
+  { value: 3, label: 'Basse' }
+];
+
+MG.libelle = function libelle(liste, value) {
+  const trouve = liste.find((element) => element.value === value);
+  return trouve ? trouve.label : String(value);
+};
+
+MG.hoteDe = function hoteDe(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+};

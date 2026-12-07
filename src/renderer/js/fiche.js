@@ -8,9 +8,10 @@
     const ONGLETS = [
         { id: 'resume', label: 'Résumé' },
         { id: 'historique', label: 'Historique' },
-        { id: 'entretien', label: 'Entretien prévu' }
+        { id: 'entretien', label: 'Entretien prévu' },
+        { id: 'objectifs', label: 'Objectifs et pièces' }
     ];
-    const ONGLETS_A_VENIR = ['Objectifs et pièces', 'Documents'];
+    const ONGLETS_A_VENIR = ['Documents'];
 
     let schema = null;
     let vehicle = null;
@@ -99,6 +100,7 @@
 
         if (onglet === 'resume') await renderResume(contenu);
         else if (onglet === 'entretien') await renderPlans(contenu);
+        else if (onglet === 'objectifs') await renderObjectifs(contenu);
         else await renderHistorique(contenu);
     }
 
@@ -550,6 +552,241 @@
         });
         if (!confirmed) return;
         const res = await window.api.plans.remove(plan.id);
+        if (!res.ok) {
+            setMessage(res.error);
+            return;
+        }
+        await render();
+    }
+
+    /* ---------- Onglet Objectifs et pièces ---------- */
+
+    async function openLink(url) {
+        const res = await window.api.openExternal(url);
+        if (!res.ok) setMessage(res.error);
+    }
+
+    function partRow(part) {
+        const details = [part.reference ? `Réf. ${part.reference}` : null, part.boutique || null]
+            .filter(Boolean)
+            .join(' · ');
+
+        const lien = part.url
+            ? h('a', {
+                href: part.url,
+                class: 'lien',
+                title: part.url,
+                rel: 'noopener noreferrer',
+                onclick: (event) => {
+                    event.preventDefault();
+                    openLink(part.url);
+                },
+                text: `↗ ${MG.hoteDe(part.url)}`
+            })
+            : null;
+
+        return h(
+            'div',
+            { class: 'piece-ligne' },
+            h(
+                'div',
+                { class: 'piece-infos' },
+                h('p', { class: 'piece-titre', text: part.nom }),
+                details ? h('p', { class: 'muted', text: details }) : null,
+                part.notes ? h('p', { class: 'muted notes-texte', text: part.notes }) : null
+            ),
+            h('p', { class: 'piece-prix', text: part.prix === null ? '—' : formatEuro(part.prix) }),
+            h(
+                'div',
+                { class: 'piece-etat' },
+                h('span', {
+                    class: `badge badge-st-${part.statut}`,
+                    text: MG.libelle(MG.PIECE_STATUTS, part.statut)
+                }),
+                lien
+            ),
+            h(
+                'div',
+                { class: 'actions-ligne' },
+                h('button', {
+                    type: 'button',
+                    class: 'btn btn-contour btn-petit',
+                    text: 'Modifier',
+                    onclick: () => openPartForm(null, part)
+                }),
+                h('button', {
+                    type: 'button',
+                    class: 'btn btn-discret btn-petit',
+                    text: 'Supprimer',
+                    onclick: () => removePart(part)
+                })
+            )
+        );
+    }
+
+    function goalCard(goal) {
+        const budget = [goal.budget !== null ? `Budget ${formatEuro(goal.budget)}` : 'Sans budget'];
+        budget.push(`Pièces ${formatEuro(goal.pieces_total)}`);
+        if (goal.budget !== null) {
+            budget.push(
+                goal.reste_budget >= 0
+                    ? `Reste ${formatEuro(goal.reste_budget)}`
+                    : `Dépassement ${formatEuro(-goal.reste_budget)}`
+            );
+        }
+
+        return h(
+            'article',
+            { class: 'objectif', 'data-priorite': String(goal.priorite), 'data-statut': goal.statut },
+            h(
+                'div',
+                { class: 'objectif-entete' },
+                h(
+                    'div',
+                    {},
+                    h('h3', { text: goal.titre }),
+                    h(
+                        'div',
+                        { class: 'badges' },
+                        h('span', {
+                            class: `badge badge-st-${goal.statut}`,
+                            text: MG.libelle(MG.OBJECTIF_STATUTS, goal.statut)
+                        }),
+                        h('span', {
+                            class: 'badge',
+                            text: `Priorité ${MG.libelle(MG.PRIORITES, goal.priorite).toLowerCase()}`
+                        })
+                    ),
+                    h('p', { class: `budget-ligne${goal.depasse ? ' depasse' : ''}`, text: budget.join(' · ') }),
+                    goal.notes ? h('p', { class: 'muted notes-texte', text: goal.notes }) : null
+                )
+            ),
+            goal.pieces.length
+                ? h('div', { class: 'pieces-liste' }, goal.pieces.map(partRow))
+                : h('p', { class: 'muted objectif-vide', text: 'Aucune pièce pour cet objectif.' }),
+            h(
+                'div',
+                { class: 'objectif-pied' },
+                h('button', {
+                    type: 'button',
+                    class: 'btn btn-primaire btn-petit',
+                    text: '+ Pièce',
+                    onclick: () => openPartForm(goal, null)
+                }),
+                h('button', {
+                    type: 'button',
+                    class: 'btn btn-contour btn-petit',
+                    text: "Modifier l'objectif",
+                    onclick: () => openGoalForm(goal)
+                }),
+                h('button', {
+                    type: 'button',
+                    class: 'btn btn-discret btn-petit',
+                    text: "Supprimer l'objectif",
+                    onclick: () => removeGoal(goal)
+                })
+            )
+        );
+    }
+
+    async function renderObjectifs(container) {
+        const res = await window.api.goals.list(vehicle.id);
+        if (!res.ok) {
+            setMessage(res.error);
+            return;
+        }
+        const { goals, totaux } = res.data;
+
+        const tuile = (label, valeur, detail) =>
+            h(
+                'article',
+                { class: 'stat' },
+                h('p', { class: 'etiquette', text: label }),
+                h(
+                    'p',
+                    { class: 'stat-valeur' },
+                    h('span', { class: 'petit', text: valeur }),
+                    detail ? h('small', { text: detail }) : null
+                )
+            );
+
+        container.replaceChildren(
+            h(
+                'section',
+                { class: 'stats' },
+                tuile('Budget total', formatEuro(totaux.budget_total), `${totaux.nb_objectifs} objectif${totaux.nb_objectifs > 1 ? 's' : ''}`),
+                tuile('Pièces chiffrées', formatEuro(totaux.pieces_total)),
+                tuile('À acheter', formatEuro(totaux.a_acheter_total)),
+                tuile('Dépassements', String(totaux.depasse), totaux.depasse > 0 ? 'budget dépassé' : 'aucun')
+            ),
+            h(
+                'div',
+                { class: 'bloc-entete' },
+                h('p', { class: 'etiquette', text: 'Objectifs' }),
+                h('button', {
+                    type: 'button',
+                    class: 'btn btn-contour btn-petit',
+                    text: '+ Ajouter un objectif',
+                    onclick: () => openGoalForm(null)
+                })
+            ),
+            h(
+                'div',
+                { class: 'liste-entrees' },
+                goals.length
+                    ? goals.map(goalCard)
+                    : h('p', { class: 'vide', text: 'Aucun objectif. Ajoute une idée de modification ou de pièce à acheter.' })
+            )
+        );
+    }
+
+    async function openGoalForm(goal) {
+        setMessage('');
+        const saved = await MG.openGoalForm({ vehicle, goal });
+        if (saved) await render();
+    }
+
+    async function openPartForm(goal, part) {
+        setMessage('');
+        let parent = goal;
+        if (!parent && part) {
+            const res = await window.api.goals.list(vehicle.id);
+            if (res.ok) parent = res.data.goals.find((g) => g.id === part.goal_id);
+        }
+        if (!parent) {
+            setMessage('Objectif introuvable');
+            return;
+        }
+        const saved = await MG.openPartForm({ goal: parent, part });
+        if (saved) await render();
+    }
+
+    async function removeGoal(goal) {
+        setMessage('');
+        const n = goal.pieces.length;
+        const confirmed = await MG.confirmDialog({
+            titre: "Supprimer cet objectif ?",
+            message: `« ${goal.titre} »${n ? ` et ${n} pièce${n > 1 ? 's' : ''}` : ''} seront supprimés définitivement.`,
+            action: 'Supprimer'
+        });
+        if (!confirmed) return;
+        const res = await window.api.goals.remove(goal.id);
+        if (!res.ok) {
+            setMessage(res.error);
+            return;
+        }
+        await render();
+    }
+
+    async function removePart(part) {
+        setMessage('');
+        const confirmed = await MG.confirmDialog({
+            titre: 'Supprimer cette pièce ?',
+            message: `« ${part.nom} » sera supprimée définitivement.`,
+            action: 'Supprimer'
+        });
+        if (!confirmed) return;
+        const res = await window.api.parts.remove(part.id);
         if (!res.ok) {
             setMessage(res.error);
             return;

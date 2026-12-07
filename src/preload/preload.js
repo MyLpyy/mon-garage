@@ -36,6 +36,17 @@ contextBridge.exposeInMainWorld('api', {
     remove: (planId) => call('plans:remove', planId),
     markDone: (planId, input) => call('plans:mark-done', planId, input)
   },
+  goals: {
+    list: (vehicleId) => call('goals:list', vehicleId),
+    create: (vehicleId, input) => call('goals:create', vehicleId, input),
+    update: (goalId, input) => call('goals:update', goalId, input),
+    remove: (goalId) => call('goals:remove', goalId)
+  },
+  parts: {
+    create: (goalId, input) => call('parts:create', goalId, input),
+    update: (partId, input) => call('parts:update', partId, input),
+    remove: (partId) => call('parts:remove', partId)
+  },
   attachments: {
     stage: () => call('attachments:stage'),
     discard: (tokens) => call('attachments:discard', tokens),
