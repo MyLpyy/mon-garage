@@ -51,7 +51,13 @@ Noms nettoyés (protection contre le path traversal). Miniatures pour les photos
 contextIsolation true, nodeIntegration false, preload.js exposant une API IPC minimale et validée, CSP stricte, liens externes via shell.openExternal limité à http/https. Aucun secret dans le dépôt.
 
 ## 8. Design
-Thème sombre « atelier » : fond #121212, cartes #1c1c1e, accent #d32f2f, texte clair, barre latérale gauche, badges vert/orange/rouge, variables CSS, interface adaptée à la taille de fenêtre, thème clair optionnel.
+Thème « Télémétrie », inspiré d'un tableau de bord de moto de course (rouge, noir, blanc Ducati) :
+- Fond noir mat `#0a0a0a`, surfaces `#141414`, contours `#262626`, texte clair, pas d'effet de verre.
+- Rouge d'accent `#cb1517` (boutons, logo) ; rouge `#ff3b3f` pour les petits textes, barres actives et survols.
+- Coins coupés en biseau (cartes, tuiles, boutons principaux), étiquettes monospace en capitales, titres en Bahnschrift (police Windows).
+- Barre d'icônes fine à gauche, tuiles de statistiques, cartes avec photo fondue dans le noir, jauge segmentée d'entretien (12 crans) et badge OK / Bientôt / En retard.
+- Variables CSS, interface adaptée à la taille de fenêtre, animations désactivées si l'utilisateur le demande.
+- Thème clair : reporté après la V1 si le temps le permet.
 
 ## 9. Qualité
 Jest pour la logique (échéances, validations), Playwright pour l'UI, GitHub Actions pour le build.
