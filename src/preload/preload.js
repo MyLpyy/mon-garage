@@ -45,7 +45,8 @@ contextBridge.exposeInMainWorld('api', {
   parts: {
     create: (goalId, input) => call('parts:create', goalId, input),
     update: (partId, input) => call('parts:update', partId, input),
-    remove: (partId) => call('parts:remove', partId)
+    remove: (partId) => call('parts:remove', partId),
+    addToHistory: (partId, input) => call('parts:add-to-history', partId, input)
   },
   attachments: {
     stage: () => call('attachments:stage'),

@@ -74,6 +74,7 @@ contextIsolation true, nodeIntegration false, preload.js exposant une API IPC mi
 - Tri : par priorité, les objectifs montés en dernier.
 - Totaux : budget total (somme des budgets), pièces chiffrées (somme des prix), à acheter (prix des pièces au statut « à acheter »), nombre d'objectifs en dépassement (pièces supérieures au budget).
 - Supprimer un objectif supprime ses pièces ; supprimer un véhicule supprime ses objectifs.
+- Une pièce au statut « montée » peut être ajoutée à l'historique : le formulaire d'entretien s'ouvre prérempli (type = titre de l'objectif, coût = prix de la pièce) et la pièce est liée à l'entrée créée, ce qui évite les doublons. Supprimer l'entrée détache la pièce sans changer son statut.
 
 ## 8. Design
 Thème « Télémétrie », inspiré d'un tableau de bord de moto de course (rouge, noir, blanc Ducati) :

@@ -566,7 +566,28 @@
         if (!res.ok) setMessage(res.error);
     }
 
-    function partRow(part) {
+    async function openPartToHistory(goal, part) {
+        setMessage('');
+        const pieces = part.reference ? `${part.nom} (réf. ${part.reference})` : part.nom;
+        const saved = await MG.openLogForm({
+            vehicle,
+            log: null,
+            suggestions: [goal.titre],
+            preset: {
+                partId: part.id,
+                type: goal.titre.slice(0, 80),
+                description: `Montage : ${part.nom}`,
+                pieces_utilisees: pieces,
+                cout: part.prix
+            }
+        });
+        if (!saved) return;
+        await refreshVehicle();
+        await render();
+        if (saved.avertissement) setMessage(saved.avertissement);
+    }
+
+    function partRow(part, goal) {
         const details = [part.reference ? `Réf. ${part.reference}` : null, part.boutique || null]
             .filter(Boolean)
             .join(' · ');
@@ -584,6 +605,18 @@
                 text: `↗ ${MG.hoteDe(part.url)}`
             })
             : null;
+
+        let historique = null;
+        if (part.log_id) {
+            historique = h('p', { class: 'etiquette accent-texte', text: `Historique · ${formatDate(part.log_date)}` });
+        } else if (part.statut === 'monte') {
+            historique = h('button', {
+                type: 'button',
+                class: 'btn btn-primaire btn-petit',
+                text: "Ajouter à l'historique",
+                onclick: () => openPartToHistory(goal, part)
+            });
+        }
 
         return h(
             'div',
@@ -603,7 +636,8 @@
                     class: `badge badge-st-${part.statut}`,
                     text: MG.libelle(MG.PIECE_STATUTS, part.statut)
                 }),
-                lien
+                lien,
+                historique
             ),
             h(
                 'div',
@@ -662,7 +696,7 @@
                 )
             ),
             goal.pieces.length
-                ? h('div', { class: 'pieces-liste' }, goal.pieces.map(partRow))
+                ? h('div', { class: 'pieces-liste' }, goal.pieces.map((p) => partRow(p, goal)))
                 : h('p', { class: 'muted objectif-vide', text: 'Aucune pièce pour cet objectif.' }),
             h(
                 'div',
