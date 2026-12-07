@@ -42,6 +42,14 @@ L'échéance retenue est la première atteinte (km OU temps). Un seul intervalle
 Statuts : OK ; Bientôt (sous les seuils d'alerte) ; En retard (reste <= 0).
 Cas testés : un seul intervalle, fin de mois, km négatif refusé.
 
+## 5 bis. Historique d'entretien
+- Une entrée : date, kilométrage, type (texte libre avec suggestions tirées du plan d'entretien et de l'historique), description, pièces utilisées, coût en euros, réalisé par (moi ou atelier), notes.
+- Le kilométrage actuel du véhicule passe à celui de l'entrée si celui-ci est plus élevé ; il ne diminue jamais.
+- Filtres : recherche texte (type, description, pièces, notes), type, réalisé par, période, tri par date.
+- Le bilan affiche le nombre d'entrées et le coût total du résultat filtré.
+- Supprimer une entrée supprime ses pièces jointes.
+
+
 ## 6. Fichiers joints
 Dialogue natif de sélection, copie dans userData/attachments/<vehicle_id>/.
 Formats : jpg, png, webp, pdf. Taille maximale : 50 Mo par fichier.

@@ -7,7 +7,12 @@ async function init() {
   const schema = await window.api.vehicles.getSpecSchema();
   if (!schema.ok) throw new Error(schema.error);
 
+  MG.fiche.init(schema.data);
   await MG.garage.init(schema.data);
+
+  document.getElementById('nav-garage').addEventListener('click', () => {
+    if (MG.fiche.isOpen()) MG.fiche.close();
+  });
 }
 
 init().catch((err) => {

@@ -6,7 +6,7 @@
     "scripts": {
         "start": "electron .",
         "dev": "electron . --dev",
-        "test:db": "node tests/db-smoke.js && node tests/specs-smoke.js"
+        "test:db": "node tests/db-smoke.js && node tests/specs-smoke.js && node tests/logs-smoke.js"
     },
     "engines": {
         "node": ">=22.12.0"

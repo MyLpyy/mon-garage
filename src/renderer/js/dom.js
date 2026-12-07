@@ -37,3 +37,18 @@ MG.updateStats = function updateStats(vehicles) {
   set('stat-voitures', vehicles.filter((v) => v.type === 'voiture').length);
   set('entete-resume', `Atelier · ${total} véhicule${total > 1 ? 's' : ''}`);
 };
+
+MG.formatDate = function formatDate(iso) {
+  if (!iso) return '—';
+  const [year, month, day] = String(iso).split('-').map(Number);
+  if (!year || !month || !day) return '—';
+  return new Date(year, month - 1, day).toLocaleDateString('fr-FR', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric'
+  });
+};
+
+MG.formatEuro = function formatEuro(value) {
+  return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(value || 0);
+};

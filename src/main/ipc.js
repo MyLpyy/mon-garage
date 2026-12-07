@@ -2,7 +2,9 @@
 
 const { app, ipcMain, shell } = require('electron');
 const dbApi = require('./db');
+const logsApi = require('./logs');
 const files = require('./files');
+const attachments = require('./attachments');
 const { getSpecSchema, isValidPhotoPath } = require('./specs');
 
 function isSafeExternalUrl(value) {
@@ -17,7 +19,15 @@ function isSafeExternalUrl(value) {
   }
 }
 
+function tokensOf(input) {
+  return input && Array.isArray(input.attachment_tokens)
+    ? input.attachment_tokens.filter((t) => typeof t === 'string')
+    : [];
+}
+
 function registerIpc(getMainWindow, getDb) {
+  attachments.cleanupTmp();
+
   const isTrusted = (event) => {
     const win = getMainWindow();
     return Boolean(win) && event.sender === win.webContents;
@@ -40,6 +50,12 @@ function registerIpc(getMainWindow, getDb) {
   const withThumbnail = (vehicle) =>
     vehicle ? { ...vehicle, thumbnail: vehicle.photo_path ? files.getThumbnail(vehicle.photo_path) : null } : null;
 
+  const withAttachments = (db, log, avertissement) => ({
+    ...log,
+    attachments: attachments.listForLogs(db, [log.id])[log.id] || [],
+    avertissement: avertissement || null
+  });
+
   ipcMain.handle('app:get-version', (event) => {
     if (!isTrusted(event)) throw new Error('Appelant non autorisé');
     return app.getVersion();
@@ -59,9 +75,18 @@ function registerIpc(getMainWindow, getDb) {
     return { ok: true };
   });
 
+  /* ---------- Véhicules ---------- */
+
   handleSafe('vehicles:get-spec-schema', () => getSpecSchema());
 
-  handleSafe('vehicles:list', () => dbApi.listVehicles(getDb()).map(withThumbnail));
+  handleSafe('vehicles:list', () => {
+    const db = getDb();
+    const last = logsApi.lastLogByVehicle(db);
+    return dbApi.listVehicles(db).map((vehicle) => ({
+      ...withThumbnail(vehicle),
+      dernier_entretien: last[vehicle.id] || null
+    }));
+  });
 
   handleSafe('vehicles:get', (id) => withThumbnail(dbApi.getVehicle(getDb(), id)));
 
@@ -84,6 +109,7 @@ function registerIpc(getMainWindow, getDb) {
     if (!before) return false;
     dbApi.deleteVehicle(db, id);
     if (before.photo_path) files.deletePhotoFile(before.photo_path);
+    attachments.deleteVehicleFolder(before.id);
     return true;
   });
 
@@ -96,6 +122,74 @@ function registerIpc(getMainWindow, getDb) {
     files.deletePhotoFile(photoPath);
     return true;
   });
+
+  /* ---------- Historique d'entretien ---------- */
+
+  handleSafe('logs:list', (vehicleId, filters) => {
+    const db = getDb();
+    const logs = logsApi.listLogs(db, vehicleId, filters);
+    const byLog = attachments.listForLogs(
+      db,
+      logs.map((log) => log.id)
+    );
+    return logs.map((log) => ({ ...log, attachments: byLog[log.id] || [] }));
+  });
+
+  handleSafe('logs:summary', (vehicleId) => logsApi.getSummary(getDb(), vehicleId));
+
+  handleSafe('logs:types', (vehicleId) => logsApi.listKnownTypes(getDb(), vehicleId));
+
+  handleSafe('logs:create', (vehicleId, input) => {
+    const db = getDb();
+    const tokens = tokensOf(input);
+    const log = logsApi.createLog(db, vehicleId, input);
+    let avertissement = null;
+    try {
+      attachments.commitStaged(db, log.vehicle_id, log.id, tokens);
+    } catch (err) {
+      attachments.discardStaged(tokens);
+      avertissement = `Entretien enregistré, mais les pièces jointes ont échoué : ${err.message}`;
+    }
+    return withAttachments(db, log, avertissement);
+  });
+
+  handleSafe('logs:update', (logId, input) => {
+    const db = getDb();
+    const tokens = tokensOf(input);
+    const updated = logsApi.updateLog(db, logId, input);
+    if (!updated) throw new Error('Entretien introuvable');
+
+    const toRemove = Array.isArray(input.remove_attachment_ids) ? input.remove_attachment_ids : [];
+    attachments.removeFromLog(db, updated.id, toRemove);
+
+    let avertissement = null;
+    try {
+      attachments.commitStaged(db, updated.vehicle_id, updated.id, tokens);
+    } catch (err) {
+      attachments.discardStaged(tokens);
+      avertissement = `Entretien enregistré, mais les pièces jointes ont échoué : ${err.message}`;
+    }
+    return withAttachments(db, updated, avertissement);
+  });
+
+  handleSafe('logs:remove', (logId) => {
+    const db = getDb();
+    const existing = logsApi.getLog(db, logId);
+    if (!existing) return false;
+    attachments.deleteLogAttachments(db, existing.id);
+    return logsApi.deleteLog(db, existing.id);
+  });
+
+  /* ---------- Pièces jointes ---------- */
+
+  handleSafe('attachments:stage', () => attachments.stageFiles(getMainWindow()));
+
+  handleSafe('attachments:discard', (tokens) => {
+    attachments.discardStaged(tokens);
+    return true;
+  });
+
+  handleSafe('attachments:open', (id) => attachments.openAttachment(getDb(), id));
 }
 
 module.exports = { registerIpc, isSafeExternalUrl };

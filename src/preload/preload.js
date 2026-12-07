@@ -20,5 +20,18 @@ contextBridge.exposeInMainWorld('api', {
     remove: (id) => call('vehicles:remove', id),
     pickPhoto: () => call('vehicles:pick-photo'),
     discardPhoto: (photoPath) => call('vehicles:discard-photo', photoPath)
+  },
+  logs: {
+    list: (vehicleId, filters) => call('logs:list', vehicleId, filters),
+    summary: (vehicleId) => call('logs:summary', vehicleId),
+    types: (vehicleId) => call('logs:types', vehicleId),
+    create: (vehicleId, input) => call('logs:create', vehicleId, input),
+    update: (logId, input) => call('logs:update', logId, input),
+    remove: (logId) => call('logs:remove', logId)
+  },
+  attachments: {
+    stage: () => call('attachments:stage'),
+    discard: (tokens) => call('attachments:discard', tokens),
+    open: (id) => call('attachments:open', id)
   }
 });
