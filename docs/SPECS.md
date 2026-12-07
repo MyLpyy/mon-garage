@@ -38,9 +38,18 @@ Conventions de données :
 ## 5. Calcul des échéances
 reste_km = (dernier_km + intervalle_km) - km_actuel
 reste_jours = (derniere_date + intervalle_mois) - aujourd'hui
-L'échéance retenue est la première atteinte (km OU temps). Un seul intervalle renseigné suffit.
-Statuts : OK ; Bientôt (sous les seuils d'alerte) ; En retard (reste <= 0).
-Cas testés : un seul intervalle, fin de mois, km négatif refusé.
+Le calcul est une fonction pure (`src/main/due.js`), testée avec Jest. Rien n'est stocké : l'échéance est recalculée à chaque affichage.
+
+Règles :
+- Un seul intervalle suffit (km ou mois). Les deux peuvent être renseignés.
+- Un critère n'est calculable que si le dernier entretien correspondant (kilométrage ou date) est renseigné. Sans aucun critère calculable, le statut est « Non suivi ».
+- Statuts par critère : En retard si le reste est inférieur ou égal à 0 ; Bientôt si le reste est inférieur ou égal au seuil d'alerte (1000 km et 30 jours par défaut, table `settings`) ; OK sinon. Le seuil est inclusif.
+- L'échéance retenue est la plus grave (En retard, puis Bientôt, puis OK). À gravité égale, on retient le critère dont la part restante de l'intervalle est la plus faible.
+- Fin de mois : 31 janvier + 1 mois donne le 28 février (29 en année bissextile).
+- Refus : kilométrage négatif, intervalle nul ou négatif, date impossible, seuil négatif.
+- Le statut d'un véhicule est le plus grave de ses tâches ; sa « prochaine échéance » est la tâche la plus urgente.
+- « Marquer comme fait » crée une entrée d'historique (type = nom de la tâche), met à jour le dernier entretien de la tâche et le kilométrage du véhicule s'il est dépassé.
+- Un entretien saisi directement dans l'historique ne met pas à jour les tâches prévues : seul « Marquer comme fait » le fait.
 
 ## 5 bis. Historique d'entretien
 - Une entrée : date, kilométrage, type (texte libre avec suggestions tirées du plan d'entretien et de l'historique), description, pièces utilisées, coût en euros, réalisé par (moi ou atelier), notes.

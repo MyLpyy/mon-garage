@@ -29,6 +29,13 @@ contextBridge.exposeInMainWorld('api', {
     update: (logId, input) => call('logs:update', logId, input),
     remove: (logId) => call('logs:remove', logId)
   },
+  plans: {
+    list: (vehicleId) => call('plans:list', vehicleId),
+    create: (vehicleId, input) => call('plans:create', vehicleId, input),
+    update: (planId, input) => call('plans:update', planId, input),
+    remove: (planId) => call('plans:remove', planId),
+    markDone: (planId, input) => call('plans:mark-done', planId, input)
+  },
   attachments: {
     stage: () => call('attachments:stage'),
     discard: (tokens) => call('attachments:discard', tokens),

@@ -1093,3 +1093,83 @@ select option {
     align-items: center;
   }
 }
+
+/* Entretien prévu */
+.plan {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--bord);
+  border-left: 3px solid var(--bord);
+}
+
+.plan[data-statut="ok"] {
+  border-left-color: var(--ok);
+}
+
+.plan[data-statut="bientot"] {
+  border-left-color: var(--bientot);
+}
+
+.plan[data-statut="retard"] {
+  border-left-color: var(--retard);
+}
+
+.plan h3 {
+  margin: 0 0 0.25rem;
+  font-family: var(--police-titre);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.plan .muted {
+  font-size: 0.88rem;
+}
+
+.plan-cote {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+
+.plan-cote .actions-ligne {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.echeance-ligne {
+  margin: 0.25rem 0 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.echeance-ligne.retenu {
+  color: var(--texte);
+  font-weight: 600;
+}
+
+.aide {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px dashed var(--bord);
+  font-size: 0.88rem;
+}
+
+@media (max-width: 760px) {
+  .plan {
+    grid-template-columns: 1fr;
+  }
+
+  .plan-cote {
+    align-items: flex-start;
+  }
+
+  .plan-cote .actions-ligne {
+    justify-content: flex-start;
+  }
+}

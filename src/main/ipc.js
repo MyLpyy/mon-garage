@@ -3,6 +3,7 @@
 const { app, ipcMain, shell } = require('electron');
 const dbApi = require('./db');
 const logsApi = require('./logs');
+const plansApi = require('./plans');
 const files = require('./files');
 const attachments = require('./attachments');
 const { getSpecSchema, isValidPhotoPath } = require('./specs');
@@ -82,9 +83,11 @@ function registerIpc(getMainWindow, getDb) {
   handleSafe('vehicles:list', () => {
     const db = getDb();
     const last = logsApi.lastLogByVehicle(db);
+    const suivis = plansApi.summariesByVehicle(db);
     return dbApi.listVehicles(db).map((vehicle) => ({
       ...withThumbnail(vehicle),
-      dernier_entretien: last[vehicle.id] || null
+      dernier_entretien: last[vehicle.id] || null,
+      suivi: suivis[vehicle.id] || { statut: 'inconnu', prochain: null, en_retard: 0, bientot: 0 }
     }));
   });
 
@@ -178,6 +181,35 @@ function registerIpc(getMainWindow, getDb) {
     if (!existing) return false;
     attachments.deleteLogAttachments(db, existing.id);
     return logsApi.deleteLog(db, existing.id);
+  });
+
+  /* ---------- Entretiens prévus ---------- */
+
+  handleSafe('plans:list', (vehicleId) => plansApi.listPlansWithDue(getDb(), vehicleId));
+
+  handleSafe('plans:create', (vehicleId, input) => plansApi.createPlan(getDb(), vehicleId, input));
+
+  handleSafe('plans:update', (planId, input) => {
+    const plan = plansApi.updatePlan(getDb(), planId, input);
+    if (!plan) throw new Error('Entretien prévu introuvable');
+    return plan;
+  });
+
+  handleSafe('plans:remove', (planId) => plansApi.deletePlan(getDb(), planId));
+
+  handleSafe('plans:mark-done', (planId, input) => {
+    const db = getDb();
+    const tokens = tokensOf(input);
+    const result = plansApi.markDone(db, planId, input);
+    if (!result) throw new Error('Entretien prévu introuvable');
+    let avertissement = null;
+    try {
+      attachments.commitStaged(db, result.log.vehicle_id, result.log.id, tokens);
+    } catch (err) {
+      attachments.discardStaged(tokens);
+      avertissement = `Entretien enregistré, mais les pièces jointes ont échoué : ${err.message}`;
+    }
+    return { ...withAttachments(db, result.log, avertissement), plan: result.plan };
   });
 
   /* ---------- Pièces jointes ---------- */

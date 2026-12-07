@@ -2,7 +2,7 @@
 
 Application de bureau Windows pour suivre l'entretien de tes motos et voitures : historique, entretiens prévus, objectifs et pièces, documents. Fonctionne hors-ligne, tes données restent sur ton PC.
 
-> Statut : en cours de développement (V1). Disponible : gestion du garage (motos et voitures avec photo), fiche véhicule, historique d'entretien filtrable avec photos et PDF joints.
+> Statut : en cours de développement (V1). Disponible : gestion du garage (motos et voitures avec photo), fiche véhicule, historique d'entretien avec photos et PDF, entretiens prévus avec échéances (km ou temps) et badges OK / Bientôt / En retard.
 
 ## Fonctionnalités prévues
 - Garage de véhicules avec badges OK / Bientôt / En retard
@@ -35,6 +35,15 @@ Mode développement (ouvre les outils de développement) :
 La base SQLite `mon-garage.db` est créée automatiquement dans le dossier de données de l'application (`%APPDATA%\mon-garage`). Le schéma est géré par des migrations versionnées (dossier `migrations/`).
 
 Test rapide de la couche base de données :
+
+    npm run test:db
+
+## Tests
+Logique pure (calcul des échéances) avec Jest :
+
+    npm test
+
+Couche base de données (Node, base en mémoire) :
 
     npm run test:db
 
