@@ -1,7 +1,7 @@
 'use strict';
 
 (function () {
-  const { h, formatKm } = MG;
+  const { h, formatKm, formatDate } = MG;
   const TYPE_LABEL = { moto: 'Moto', voiture: 'Voiture' };
   const TYPE_ICON = { moto: '🏍️', voiture: '🚗' };
   const NB_CRANS = 12;
@@ -101,13 +101,14 @@
           'dl',
           { class: 'carte-meta' },
           h('dt', { text: 'Dernier entretien' }),
-          h('dd', { text: '—' }),
+          h('dd', { text: formatDate(vehicle.dernier_entretien ? vehicle.dernier_entretien.date : null) }),
           h('dt', { text: 'Prochain entretien' }),
           h('dd', { text: '—' })
         ),
         h(
           'div',
           { class: 'carte-actions' },
+          h('button', { type: 'button', class: 'btn btn-primaire btn-petit', text: 'Ouvrir', onclick: () => MG.fiche.open(vehicle.id) }),
           h('button', { type: 'button', class: 'btn btn-contour btn-petit', text: 'Modifier', onclick: () => edit(vehicle) }),
           h('button', { type: 'button', class: 'btn btn-discret btn-petit', text: 'Supprimer', onclick: () => remove(vehicle) })
         )
@@ -165,7 +166,11 @@
     await refresh();
   }
 
+  MG.confirmDialog = confirmDialog;
+
   MG.garage = {
+    refresh,
+    showMessage,
     init(specSchema) {
       schema = specSchema;
       document.getElementById('btn-ajouter').addEventListener('click', add);

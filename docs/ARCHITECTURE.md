@@ -46,6 +46,11 @@ Electron, HTML/CSS/JS vanilla, SQLite via better-sqlite3, electron-builder (NSIS
 | `vehicles:remove` | Suppression d'un véhicule et de sa photo | Appelant de confiance, id validé |
 | `vehicles:pick-photo` | Dialogue natif et copie d'une photo | Extension, taille, contenu réel vérifiés |
 | `vehicles:discard-photo` | Supprime une photo choisie mais non enregistrée | Chemin validé, photo non utilisée |
+| `logs:list`, `logs:summary`, `logs:types` | Historique filtré, résumé et types connus d'un véhicule | Appelant de confiance, id et filtres validés |
+| `logs:create`, `logs:update`, `logs:remove` | Écriture d'une entrée d'entretien | Données validées côté main |
+| `attachments:stage` | Dialogue natif, copie temporaire de pièces jointes | Extension, taille, contenu réel, 20 fichiers maximum |
+| `attachments:discard` | Supprime des fichiers temporaires non enregistrés | Jetons connus uniquement |
+| `attachments:open` | Ouvre une pièce jointe avec l'application par défaut | Chemin reconstruit et validé depuis la base |
 
 Autres protections : navigation interne bloquée (`will-navigate`), ouverture de fenêtres refusée (sauf lien http/https envoyé au navigateur), webviews interdites, permissions Chromium refusées, `sandbox: true`.
 
@@ -73,6 +78,16 @@ Tables : vehicles, maintenance_logs, maintenance_plans, goals, parts, attachment
 - Photos de véhicule : `userData/photos/<uuid>.<ext>`, chemin relatif stocké dans `vehicles.photo_path` et validé par une expression régulière stricte. Le nom d'origine n'est jamais réutilisé. Les miniatures (480 px, JPEG) sont générées côté main et envoyées en data URL, ce qui évite d'ouvrir la CSP aux fichiers locaux.
 - Les photos de véhicule sont distinctes des pièces jointes (étape 5). L'export de sauvegarde (étape 9) devra inclure `photos/`.
 - Le dossier `photos/` n'est pas touché par la suppression en cascade SQL : `vehicles:remove` supprime le fichier.
+
+## Fiche véhicule et pièces jointes (état étape 5)
+- `src/main/logs.js` : validation et requêtes de l'historique, sans dépendance à Electron (testé en Node pur).
+- `src/main/attachments.js` : pièces jointes, avec Electron (dialogue natif, miniatures, ouverture).
+- Déroulé d'un ajout : le fichier choisi est copié dans `userData/attachments/_tmp/` et reçoit un jeton conservé en mémoire. À l'enregistrement de l'entrée, le fichier est déplacé vers `userData/attachments/<id du véhicule>/<uuid>.<ext>` et une ligne est ajoutée dans `attachments`. Si le formulaire est annulé, les fichiers temporaires sont supprimés. Le dossier `_tmp` est vidé à chaque démarrage.
+- Les chemins ne sont jamais fournis par le renderer : ils sont relus dans la base et validés par une expression régulière stricte. Le nom d'origine, nettoyé, ne sert qu'à l'affichage.
+- Supprimer une entrée supprime ses pièces jointes (lignes et fichiers). Supprimer un véhicule supprime son dossier de pièces jointes.
+- Le renderer s'organise en deux vues (`vue-garage`, `vue-fiche`) : `fiche.js` gère les onglets, `log-form.js` le formulaire d'entretien.
+- L'export de sauvegarde (étape 9) devra inclure `photos/` et `attachments/`.
+
 
 
 ## Fichiers joints
