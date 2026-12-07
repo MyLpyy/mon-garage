@@ -55,6 +55,15 @@
 
   function vehicleCard(vehicle) {
     const nom = `${vehicle.marque} ${vehicle.modele}`;
+    const suivi = vehicle.suivi || { statut: 'inconnu', prochain: null };
+    const prochain = suivi.prochain;
+
+    const pleins =
+      prochain && typeof prochain.fraction === 'number'
+        ? Math.max(0, Math.min(NB_CRANS, Math.round((1 - prochain.fraction) * NB_CRANS)))
+        : 0;
+    const crans = Array.from({ length: NB_CRANS }, (_, i) => h('span', { class: i < pleins ? 'cran plein' : 'cran' }));
+
     const photo = h(
       'div',
       { class: 'carte-photo' },
@@ -69,8 +78,6 @@
         h('h3', { class: 'carte-titre', text: nom })
       )
     );
-
-    const crans = Array.from({ length: NB_CRANS }, () => h('span', { class: 'cran' }));
 
     return h(
       'article',
@@ -88,12 +95,15 @@
         ),
         h(
           'div',
-          { class: 'jauge', 'data-statut': 'aucun' },
+          { class: 'jauge', 'data-statut': suivi.statut },
           h(
             'div',
             { class: 'jauge-ligne' },
             h('span', { class: 'etiquette', text: 'Entretien' }),
-            h('span', { class: 'badge', text: 'Non suivi' })
+            h('span', {
+              class: `badge ${MG.STATUT_CLASSE[suivi.statut] || ''}`.trim(),
+              text: MG.STATUT_LABEL[suivi.statut] || 'Non suivi'
+            })
           ),
           h('div', { class: 'crans' }, crans)
         ),
@@ -103,12 +113,17 @@
           h('dt', { text: 'Dernier entretien' }),
           h('dd', { text: formatDate(vehicle.dernier_entretien ? vehicle.dernier_entretien.date : null) }),
           h('dt', { text: 'Prochain entretien' }),
-          h('dd', { text: '—' })
+          h('dd', { text: prochain ? `${prochain.tache} · ${MG.decrireCritere(prochain)}` : '—' })
         ),
         h(
           'div',
           { class: 'carte-actions' },
-          h('button', { type: 'button', class: 'btn btn-primaire btn-petit', text: 'Ouvrir', onclick: () => MG.fiche.open(vehicle.id) }),
+          h('button', {
+            type: 'button',
+            class: 'btn btn-primaire btn-petit',
+            text: 'Ouvrir',
+            onclick: () => MG.fiche.open(vehicle.id)
+          }),
           h('button', { type: 'button', class: 'btn btn-contour btn-petit', text: 'Modifier', onclick: () => edit(vehicle) }),
           h('button', { type: 'button', class: 'btn btn-discret btn-petit', text: 'Supprimer', onclick: () => remove(vehicle) })
         )

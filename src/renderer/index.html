@@ -1,19 +1,21 @@
 <!DOCTYPE html>
 <html lang="fr" data-theme="sombre">
+
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+    content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mon garage</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
   <div class="app">
     <aside id="rail" class="rail sans-anim" data-etat="deplie">
       <div class="rail-haut">
-        <button id="rail-toggle" class="rail-logo" type="button"
-                aria-expanded="true" aria-controls="rail-nav" title="Réduire le menu (Ctrl+B)">
+        <button id="rail-toggle" class="rail-logo" type="button" aria-expanded="true" aria-controls="rail-nav"
+          title="Réduire le menu (Ctrl+B)">
           <span aria-hidden="true">MG</span>
           <span class="sr-only">Réduire ou développer le menu</span>
         </button>
@@ -77,9 +79,11 @@
   <script src="js/dom.js"></script>
   <script src="js/vehicle-form.js"></script>
   <script src="js/log-form.js"></script>
+  <script src="js/plan-form.js"></script>
   <script src="js/fiche.js"></script>
   <script src="js/garage.js"></script>
   <script src="js/app.js"></script>
   <script src="js/nav.js"></script>
 </body>
+
 </html>

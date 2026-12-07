@@ -52,3 +52,30 @@ MG.formatDate = function formatDate(iso) {
 MG.formatEuro = function formatEuro(value) {
   return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(value || 0);
 };
+
+
+MG.formatNombre = function formatNombre(value) {
+  return new Intl.NumberFormat('fr-FR').format(value);
+};
+
+MG.STATUT_LABEL = { ok: 'OK', bientot: 'Bientôt', retard: 'En retard', inconnu: 'Non suivi' };
+MG.STATUT_CLASSE = { ok: 'badge-ok', bientot: 'badge-bientot', retard: 'badge-retard', inconnu: '' };
+
+MG.resteKm = function resteKm(reste) {
+  if (reste === 0) return 'échéance atteinte';
+  if (reste > 0) return `${MG.formatNombre(reste)} km restants`;
+  return `${MG.formatNombre(-reste)} km de dépassement`;
+};
+
+MG.resteJours = function resteJours(jours) {
+  if (jours === 0) return "échéance aujourd'hui";
+  if (jours > 0) return `${jours} jour${jours > 1 ? 's' : ''} restant${jours > 1 ? 's' : ''}`;
+  return `${-jours} jour${-jours > 1 ? 's' : ''} de retard`;
+};
+
+// Décrit le critère retenu d'une échéance (km ou temps).
+MG.decrireCritere = function decrireCritere(echeance) {
+  if (echeance.critere === 'km') return MG.resteKm(echeance.reste_km);
+  if (echeance.critere === 'temps') return MG.resteJours(echeance.reste_jours);
+  return '—';
+};

@@ -51,6 +51,9 @@ Electron, HTML/CSS/JS vanilla, SQLite via better-sqlite3, electron-builder (NSIS
 | `attachments:stage` | Dialogue natif, copie temporaire de pièces jointes | Extension, taille, contenu réel, 20 fichiers maximum |
 | `attachments:discard` | Supprime des fichiers temporaires non enregistrés | Jetons connus uniquement |
 | `attachments:open` | Ouvre une pièce jointe avec l'application par défaut | Chemin reconstruit et validé depuis la base |
+| `plans:list` | Tâches d'entretien d'un véhicule avec échéance calculée | Appelant de confiance, id validé |
+| `plans:create`, `plans:update`, `plans:remove` | Gestion des tâches prévues | Données validées côté main |
+| `plans:mark-done` | Crée une entrée d'historique et met à jour la tâche (transaction) | Données validées, pièces jointes via jetons |
 
 Autres protections : navigation interne bloquée (`will-navigate`), ouverture de fenêtres refusée (sauf lien http/https envoyé au navigateur), webviews interdites, permissions Chromium refusées, `sandbox: true`.
 
@@ -88,7 +91,12 @@ Tables : vehicles, maintenance_logs, maintenance_plans, goals, parts, attachment
 - Le renderer s'organise en deux vues (`vue-garage`, `vue-fiche`) : `fiche.js` gère les onglets, `log-form.js` le formulaire d'entretien.
 - L'export de sauvegarde (étape 9) devra inclure `photos/` et `attachments/`.
 
-
+## Échéances (état étape 6)
+- `src/main/due.js` : calcul pur, sans base ni horloge implicite (la date du jour est un paramètre). Testé par `tests/due.test.js` (Jest).
+- `src/main/plans.js` : accès à la base (tâches, seuils de `settings`) et agrégation par véhicule. Une tâche aux données invalides n'empêche pas l'affichage des autres : elle passe en « Non suivi » avec le message d'erreur.
+- Le renderer ne calcule rien : il reçoit `echeance` (statut, reste_km, reste_jours, échéances, critère retenu, fraction restante) pour chaque tâche, et `suivi` (statut, prochaine tâche) pour chaque véhicule.
+- Jauge des cartes : 12 crans remplis selon la part de l'intervalle déjà consommée pour la tâche la plus urgente.
+- Le test d'intégration `tests/plans-smoke.js` couvre la base ; Jest ne lance que les fichiers `*.test.js`.
 
 ## Fichiers joints
 Copie dans `userData/attachments/<vehicle_id>/`, noms nettoyés, extensions jpg/png/webp/pdf, 50 Mo max.
