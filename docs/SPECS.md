@@ -67,6 +67,14 @@ Noms nettoyés (protection contre le path traversal). Miniatures pour les photos
 ## 7. Sécurité
 contextIsolation true, nodeIntegration false, preload.js exposant une API IPC minimale et validée, CSP stricte, liens externes via shell.openExternal limité à http/https. Aucun secret dans le dépôt.
 
+## 7 bis. Objectifs et pièces
+- Un objectif : titre, statut (idée, à acheter, commandé, monté), priorité (1 haute, 2 normale, 3 basse), budget facultatif, notes.
+- Une pièce : nom, référence, lien, prix, boutique, statut (à acheter, commandée, reçue, montée), notes. Une pièce appartient à un objectif.
+- Les liens sont acceptés uniquement en http ou https, puis ouverts dans le navigateur par défaut. Les autres schémas (javascript, file, ftp, data) sont refusés.
+- Tri : par priorité, les objectifs montés en dernier.
+- Totaux : budget total (somme des budgets), pièces chiffrées (somme des prix), à acheter (prix des pièces au statut « à acheter »), nombre d'objectifs en dépassement (pièces supérieures au budget).
+- Supprimer un objectif supprime ses pièces ; supprimer un véhicule supprime ses objectifs.
+
 ## 8. Design
 Thème « Télémétrie », inspiré d'un tableau de bord de moto de course (rouge, noir, blanc Ducati) :
 - Fond noir mat `#0a0a0a`, surfaces `#141414`, contours `#262626`, texte clair, pas d'effet de verre.

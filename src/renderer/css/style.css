@@ -1173,3 +1173,138 @@ select option {
     justify-content: flex-start;
   }
 }
+
+/* Objectifs et pièces */
+.objectif {
+  background: var(--surface);
+  border: 1px solid var(--bord);
+  border-left: 3px solid var(--bord);
+}
+
+.objectif[data-priorite="1"] {
+  border-left-color: var(--accent-texte);
+}
+
+.objectif[data-statut="monte"] {
+  border-left-color: var(--ok);
+  opacity: 0.8;
+}
+
+.objectif-entete {
+  padding: 1rem 1.25rem 0.75rem;
+}
+
+.objectif-entete h3 {
+  margin: 0;
+  font-family: var(--police-titre);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.badges {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+.budget-ligne {
+  margin: 0.6rem 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.budget-ligne.depasse {
+  color: var(--retard);
+  font-weight: 600;
+}
+
+.objectif-vide {
+  margin: 0;
+  padding: 0 1.25rem 0.75rem;
+}
+
+.pieces-liste {
+  border-top: 1px solid var(--bord);
+}
+
+.piece-ligne {
+  display: grid;
+  grid-template-columns: 1fr 110px minmax(120px, auto) auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.7rem 1.25rem;
+  border-bottom: 1px solid var(--bord);
+}
+
+.piece-infos p {
+  margin: 0;
+}
+
+.piece-titre {
+  font-weight: 600;
+}
+
+.piece-prix {
+  margin: 0;
+  font-family: var(--police-titre);
+  font-weight: 700;
+  text-align: right;
+}
+
+.piece-etat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+}
+
+.lien {
+  color: var(--accent-texte);
+  font-size: 0.82rem;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.lien:hover {
+  text-decoration: underline;
+}
+
+.objectif-pied {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.8rem 1.25rem;
+}
+
+.badge-st-idee {
+  background: #3a3a3a;
+}
+
+.badge-st-a_acheter {
+  background: var(--accent);
+}
+
+.badge-st-commande {
+  background: var(--bientot);
+  color: #1a1100;
+}
+
+.badge-st-recu {
+  background: #4a6fa5;
+}
+
+.badge-st-monte {
+  background: var(--ok);
+}
+
+@media (max-width: 760px) {
+  .piece-ligne {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+
+  .piece-prix {
+    text-align: left;
+  }
+}

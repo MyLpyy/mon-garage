@@ -4,6 +4,7 @@ const { app, ipcMain, shell } = require('electron');
 const dbApi = require('./db');
 const logsApi = require('./logs');
 const plansApi = require('./plans');
+const goalsApi = require('./goals');
 const files = require('./files');
 const attachments = require('./attachments');
 const { getSpecSchema, isValidPhotoPath } = require('./specs');
@@ -211,6 +212,33 @@ function registerIpc(getMainWindow, getDb) {
     }
     return { ...withAttachments(db, result.log, avertissement), plan: result.plan };
   });
+
+  /* ---------- Objectifs et pièces ---------- */
+
+  handleSafe('goals:list', (vehicleId) => {
+    const goals = goalsApi.listGoals(getDb(), vehicleId);
+    return { goals, totaux: goalsApi.computeTotals(goals) };
+  });
+
+  handleSafe('goals:create', (vehicleId, input) => goalsApi.createGoal(getDb(), vehicleId, input));
+
+  handleSafe('goals:update', (goalId, input) => {
+    const goal = goalsApi.updateGoal(getDb(), goalId, input);
+    if (!goal) throw new Error('Objectif introuvable');
+    return goal;
+  });
+
+  handleSafe('goals:remove', (goalId) => goalsApi.deleteGoal(getDb(), goalId));
+
+  handleSafe('parts:create', (goalId, input) => goalsApi.createPart(getDb(), goalId, input));
+
+  handleSafe('parts:update', (partId, input) => {
+    const part = goalsApi.updatePart(getDb(), partId, input);
+    if (!part) throw new Error('Pièce introuvable');
+    return part;
+  });
+
+  handleSafe('parts:remove', (partId) => goalsApi.deletePart(getDb(), partId));
 
   /* ---------- Pièces jointes ---------- */
 
