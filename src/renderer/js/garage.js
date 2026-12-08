@@ -154,6 +154,7 @@
     }
     items.push(addSlot());
     grid.replaceChildren(...items);
+    await MG.dashboard.renderSummary();
   }
 
   async function add() {

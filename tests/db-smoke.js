@@ -17,7 +17,7 @@ const countPlans = (id) =>
   db.prepare('SELECT COUNT(*) AS n FROM maintenance_plans WHERE vehicle_id = ?').get(id).n;
 
 // Migrations et modèles
-assert.equal(getDbStatus(db).schemaVersion, 3);
+assert.equal(getDbStatus(db).schemaVersion, 4);
 assert.equal(listTemplates(db, 'moto').length, 12);
 assert.equal(listTemplates(db, 'voiture').length, 10);
 

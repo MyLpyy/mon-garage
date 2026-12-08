@@ -58,6 +58,7 @@ Electron, HTML/CSS/JS vanilla, SQLite via better-sqlite3, electron-builder (NSIS
 | `goals:create`, `goals:update`, `goals:remove` | Gestion des objectifs | Données validées côté main |
 | `parts:create`, `parts:update`, `parts:remove` | Gestion des pièces | Données validées côté main, lien http/https uniquement |
 | `parts:add-to-history` | Crée une entrée d'historique et lie la pièce (transaction) | Données validées, pièces jointes via jetons |
+| `dashboard:get` | Alertes en retard, totaux, coûts par mois et par type, avec filtre véhicule facultatif | Appelant de confiance, id validé |
 
 Autres protections : navigation interne bloquée (`will-navigate`), ouverture de fenêtres refusée (sauf lien http/https envoyé au navigateur), webviews interdites, permissions Chromium refusées, `sandbox: true`.
 
@@ -108,6 +109,19 @@ Tables : vehicles, maintenance_logs, maintenance_plans, goals, parts, attachment
 - Les liens sont validés deux fois : à l'enregistrement (`normalizeUrl`, http/https uniquement) et à l'ouverture (canal `shell:open-external`). Le renderer intercepte le clic sur le lien et passe par l'API ; la navigation interne reste bloquée.
 - Les statuts d'objectif et de pièce sont validés dans le code (pas de contrainte SQL pour les pièces).
 - Migration 003 : colonne `parts.log_id` (clé étrangère vers `maintenance_logs`, `ON DELETE SET NULL`). `goals.markPartInstalled` crée l'entrée et lie la pièce dans une même transaction.
+
+## Tableau de bord (état étape 8)
+- `src/main/dashboard.js` : calcul en lecture seule, sans dépendance à Electron (testé par `tests/dashboard-smoke.js`). Aucune donnée n'est stockée.
+- Les alertes réutilisent `plans.listPlansWithDue` pour rester identiques aux fiches véhicule ; le statut retenu est `retard`.
+- La fenêtre de 12 mois est calculée à partir de `due.aujourdhui()` (fuseau local). Les montants sont arrondis au centime côté main.
+- `src/renderer/js/dashboard.js` : résumé affiché sur l'écran Garage, page complète (menu latéral, filtre véhicule) et graphiques SVG construits avec `createElementNS`. La CSP interdit les styles en ligne, donc les couleurs passent par des classes CSS.
+- La navigation Garage, Fiche et Tableau de bord se fait en masquant ou en affichant les trois vues `vue-garage`, `vue-fiche` et `vue-dashboard`. Le bouton « Voir » d'une alerte ouvre la fiche du véhicule sur l'onglet « Entretien prévu ».
+
+## Suivi d'entretien lié à l'historique (migration 004)
+- Colonne `maintenance_logs.plan_id` (clé étrangère vers `maintenance_plans`, `ON DELETE SET NULL`). Elle n'est écrite que par `plans.markDone`, dans la même transaction que la création de l'entrée ; l'interface ne peut pas la fournir.
+- `plans.dernieresEntrees` retient, pour chaque tâche, l'entrée rattachée la plus récente (date puis identifiant). `listPlansWithDue` et `summariesByVehicle` en tirent `derniere_date`, `dernier_km` et `dernier_log_id`. Aucune entrée rattachée donne le statut `inconnu`.
+- Les colonnes `maintenance_plans.derniere_date` et `dernier_km` ne sont plus lues ni écrites.
+- Interface : `fiche.js` ouvre un petit dialogue à deux choix depuis « + Ajouter » ; `plan-form.js` ne contient plus que le nom de la tâche et ses intervalles.
 
 ## Fichiers joints
 Copie dans `userData/attachments/<vehicle_id>/`, noms nettoyés, extensions jpg/png/webp/pdf, 50 Mo max.
