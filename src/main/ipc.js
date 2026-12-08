@@ -5,6 +5,7 @@ const dbApi = require('./db');
 const logsApi = require('./logs');
 const plansApi = require('./plans');
 const goalsApi = require('./goals');
+const dashboardApi = require('./dashboard');
 const files = require('./files');
 const attachments = require('./attachments');
 const { getSpecSchema, isValidPhotoPath } = require('./specs');
@@ -254,6 +255,10 @@ function registerIpc(getMainWindow, getDb) {
     }
     return { ...withAttachments(db, result.log, avertissement), part: result.part };
   });
+
+  /* ---------- Tableau de bord ---------- */
+
+  handleSafe('dashboard:get', (vehicleId) => dashboardApi.getDashboard(getDb(), vehicleId));
 
   /* ---------- Pièces jointes ---------- */
 

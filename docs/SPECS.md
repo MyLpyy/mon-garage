@@ -76,6 +76,14 @@ contextIsolation true, nodeIntegration false, preload.js exposant une API IPC mi
 - Supprimer un objectif supprime ses pièces ; supprimer un véhicule supprime ses objectifs.
 - Une pièce au statut « montée » peut être ajoutée à l'historique : le formulaire d'entretien s'ouvre prérempli (type = titre de l'objectif, coût = prix de la pièce) et la pièce est liée à l'entrée créée, ce qui évite les doublons. Supprimer l'entrée détache la pièce sans changer son statut.
 
+## 7 ter. Tableau de bord
+- Un résumé sur l'écran Garage : alerte « X entretiens en retard » (ou « Tout est à jour »), coût sur 12 mois, avec un lien vers la page complète.
+- Une page « Tableau de bord » dans le menu latéral, sous Garage, avec un filtre « Tous les véhicules » ou un véhicule précis.
+- Alertes : uniquement les entretiens prévus au statut « en retard » (échéance dépassée ou atteinte). Les « bientôt » ne comptent pas.
+- Chiffres : coût total, coût des 12 derniers mois (mois courant compris), nombre d'entretiens, nombre de véhicules.
+- Graphiques en SVG, sans bibliothèque : coûts par mois sur 12 mois, et répartition par type d'entretien sur tout l'historique (6 types maximum, le reste regroupé sous « Autres »).
+- Les entrées d'historique datées dans le futur ne comptent pas dans les 12 mois, mais comptent dans le total.
+
 ## 8. Design
 Thème « Télémétrie », inspiré d'un tableau de bord de moto de course (rouge, noir, blanc Ducati) :
 - Fond noir mat `#0a0a0a`, surfaces `#141414`, contours `#262626`, texte clair, pas d'effet de verre.

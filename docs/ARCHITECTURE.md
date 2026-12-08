@@ -58,6 +58,7 @@ Electron, HTML/CSS/JS vanilla, SQLite via better-sqlite3, electron-builder (NSIS
 | `goals:create`, `goals:update`, `goals:remove` | Gestion des objectifs | Données validées côté main |
 | `parts:create`, `parts:update`, `parts:remove` | Gestion des pièces | Données validées côté main, lien http/https uniquement |
 | `parts:add-to-history` | Crée une entrée d'historique et lie la pièce (transaction) | Données validées, pièces jointes via jetons |
+| `dashboard:get` | Alertes en retard, totaux, coûts par mois et par type, avec filtre véhicule facultatif | Appelant de confiance, id validé |
 
 Autres protections : navigation interne bloquée (`will-navigate`), ouverture de fenêtres refusée (sauf lien http/https envoyé au navigateur), webviews interdites, permissions Chromium refusées, `sandbox: true`.
 
@@ -108,6 +109,11 @@ Tables : vehicles, maintenance_logs, maintenance_plans, goals, parts, attachment
 - Les liens sont validés deux fois : à l'enregistrement (`normalizeUrl`, http/https uniquement) et à l'ouverture (canal `shell:open-external`). Le renderer intercepte le clic sur le lien et passe par l'API ; la navigation interne reste bloquée.
 - Les statuts d'objectif et de pièce sont validés dans le code (pas de contrainte SQL pour les pièces).
 - Migration 003 : colonne `parts.log_id` (clé étrangère vers `maintenance_logs`, `ON DELETE SET NULL`). `goals.markPartInstalled` crée l'entrée et lie la pièce dans une même transaction.
+
+## Tableau de bord (état étape 8)
+- `src/main/dashboard.js` : calcul en lecture seule, sans dépendance à Electron (testé par `tests/dashboard-smoke.js`). Aucune donnée n'est stockée.
+- Les alertes réutilisent `plans.listPlansWithDue` pour rester identiques aux fiches véhicule ; le statut retenu est `retard`.
+- La fenêtre de 12 mois est calculée à partir de `due.aujourdhui()` (fuseau local). Les montants sont arrondis au centime côté main.
 
 ## Fichiers joints
 Copie dans `userData/attachments/<vehicle_id>/`, noms nettoyés, extensions jpg/png/webp/pdf, 50 Mo max.

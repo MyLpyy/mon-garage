@@ -48,6 +48,9 @@ contextBridge.exposeInMainWorld('api', {
     remove: (partId) => call('parts:remove', partId),
     addToHistory: (partId, input) => call('parts:add-to-history', partId, input)
   },
+  dashboard: {
+    get: (vehicleId) => call('dashboard:get', vehicleId === undefined ? null : vehicleId)
+  },
   attachments: {
     stage: () => call('attachments:stage'),
     discard: (tokens) => call('attachments:discard', tokens),
