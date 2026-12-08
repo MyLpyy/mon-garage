@@ -1308,3 +1308,170 @@ select option {
     text-align: left;
   }
 }
+
+/* Tableau de bord */
+.resume-dashboard {
+  display: grid;
+  grid-template-columns: 1fr minmax(220px, 280px) auto;
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.resume-dashboard>.btn {
+  align-self: center;
+}
+
+.alerte-bandeau {
+  padding: 0.9rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--bord);
+  border-left: 3px solid var(--bord);
+}
+
+.alerte-bandeau.retard {
+  border-left-color: var(--retard);
+  background: rgba(229, 72, 77, 0.1);
+}
+
+.alerte-bandeau.ok {
+  border-left-color: var(--ok);
+}
+
+.alerte-titre {
+  margin: 0;
+  font-family: var(--police-titre);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.alerte-bandeau.retard .alerte-titre {
+  color: var(--retard);
+}
+
+.alerte-bandeau.ok .alerte-titre {
+  color: var(--ok);
+}
+
+.alerte-bandeau p.muted {
+  margin: 0.25rem 0 0;
+  font-size: 0.88rem;
+}
+
+.alerte-liste {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.alerte-liste li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.9rem;
+}
+
+.alerte-texte {
+  overflow-wrap: anywhere;
+}
+
+.filtre-vehicule {
+  min-width: 240px;
+}
+
+.graphiques {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 1.25rem;
+}
+
+.graphiques .bloc {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.graph-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.graph-axe {
+  stroke: var(--bord);
+  stroke-width: 1;
+}
+
+.graph-barre {
+  fill: var(--accent);
+}
+
+.graph-barre.courant {
+  fill: var(--accent-texte);
+}
+
+.graph-barre.neutre {
+  fill: #4a4a4a;
+}
+
+.graph-texte {
+  fill: var(--muted);
+  font-family: var(--police-mono);
+  font-size: 11px;
+}
+
+.graph-valeur {
+  fill: var(--texte);
+  font-family: var(--police-mono);
+  font-size: 11px;
+}
+
+@media (max-width: 900px) {
+  .resume-dashboard {
+    grid-template-columns: 1fr;
+  }
+
+  .resume-dashboard>.btn {
+    justify-self: start;
+  }
+
+  .graphiques {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Menu « Ajouter » et repère de suivi */
+.choix-ajout {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0.9rem 1rem;
+  text-align: left;
+  color: var(--texte);
+  background: var(--surface-2);
+  border: 1px solid var(--bord);
+  border-left: 3px solid var(--accent-texte);
+  cursor: pointer;
+  font: inherit;
+}
+
+.choix-ajout:hover {
+  background: #262626;
+  border-color: var(--accent-texte);
+}
+
+.choix-titre {
+  font-family: var(--police-titre);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.badge-suivi {
+  background: var(--accent);
+}

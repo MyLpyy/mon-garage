@@ -11,8 +11,11 @@ async function init() {
   await MG.garage.init(schema.data);
 
   document.getElementById('nav-garage').addEventListener('click', () => {
-    if (MG.fiche.isOpen()) MG.fiche.close();
+    if (MG.dashboard.isOpen()) MG.dashboard.close();
+    else if (MG.fiche.isOpen()) MG.fiche.close();
   });
+
+  document.getElementById('nav-dashboard').addEventListener('click', () => MG.dashboard.open());
 }
 
 init().catch((err) => {

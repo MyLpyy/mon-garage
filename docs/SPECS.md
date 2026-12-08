@@ -5,7 +5,7 @@ Application de bureau Windows, locale et hors-ligne, pour suivre l'entretien de 
 
 ## 2. Périmètre V1
 - Garage : cartes de véhicules (photo, marque/modèle, km, dernier entretien, prochain entretien, badge OK / Bientôt / En retard). Ajout, modification, suppression avec confirmation.
-- Fiche véhicule à onglets : Résumé, Historique (filtrable), Entretien prévu, Objectifs et pièces, Documents.
+- Fiche véhicule à onglets : Résumé, Historique (filtrable), Suivi d'entretien, Objectifs et pièces, Documents.
 - Alertes d'échéances et tableau de bord.
 - Modèles d'entretien préremplis moto et voiture, modifiables.
 - Extras : graphiques de coûts, export CSV/PDF, export/import JSON (base + pièces jointes).
@@ -84,6 +84,14 @@ contextIsolation true, nodeIntegration false, preload.js exposant une API IPC mi
 - Graphiques en SVG, sans bibliothèque : coûts par mois sur 12 mois, et répartition par type d'entretien sur tout l'historique (6 types maximum, le reste regroupé sous « Autres »).
 - Les entrées d'historique datées dans le futur ne comptent pas dans les 12 mois, mais comptent dans le total.
 
+## 7 quater. Suivi d'entretien et historique
+- Chaque tâche du suivi lit son dernier entretien dans l'historique, à partir de la dernière entrée **rattachée** à la tâche. Il n'y a plus de date ni de kilométrage saisis à la main sur la tâche.
+- Seul « Marquer comme fait » rattache une entrée à une tâche. Les entrées ajoutées avec « Tâche spéciale » restent libres et ne comptent pour aucune tâche.
+- Modifier ou supprimer une entrée rattachée recalcule la tâche. Sans entrée rattachée, la tâche est « Non suivi », sans date ni échéance.
+- Supprimer une tâche détache ses entrées, qui restent dans l'historique.
+- Pour déclarer un entretien ancien, on utilise « Marquer comme fait » avec une date passée.
+- Le bouton « + Ajouter » de la fiche propose deux choix : « Suivi d'entretien » (ouvre l'onglet pour marquer une tâche comme faite) et « Tâche spéciale » (formulaire d'entretien libre, non rattaché). Les entrées rattachées portent le repère « Suivi » dans l'historique.
+
 ## 8. Design
 Thème « Télémétrie », inspiré d'un tableau de bord de moto de course (rouge, noir, blanc Ducati) :
 - Fond noir mat `#0a0a0a`, surfaces `#141414`, contours `#262626`, texte clair, pas d'effet de verre.
@@ -105,7 +113,7 @@ Jest pour la logique (échéances, validations), Playwright pour l'UI, GitHub Ac
 | 3 | SQLite et migrations |
 | 4 | Page Garage |
 | 5 | Fiche véhicule et historique |
-| 6 | Entretien prévu et échéances |
+| 6 | Suivi d'entretien et échéances |
 | 7 | Objectifs et pièces |
 | 8 | Alertes et tableau de bord |
 | 9 | Export et sauvegarde |

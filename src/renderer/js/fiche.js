@@ -8,7 +8,7 @@
     const ONGLETS = [
         { id: 'resume', label: 'Résumé' },
         { id: 'historique', label: 'Historique' },
-        { id: 'entretien', label: 'Entretien prévu' },
+        { id: 'entretien', label: 'Suivi d\'entretien' },
         { id: 'objectifs', label: 'Objectifs et pièces' }
     ];
     const ONGLETS_A_VENIR = ['Documents'];
@@ -65,7 +65,7 @@
                 h('p', { class: 'etiquette accent-texte', text: `${TYPE_LABEL[vehicle.type]} · ${vehicle.annee}` }),
                 h('h1', { text: `${vehicle.marque} ${vehicle.modele}` })
             ),
-            h('button', { type: 'button', class: 'btn btn-primaire', text: '+ Entretien', onclick: () => openLogForm(null) })
+            h('button', { type: 'button', class: 'btn btn-primaire', text: '+ Ajouter', onclick: openChoixAjout })
         );
 
         const tabs = h(
@@ -246,6 +246,7 @@
                 { class: 'entree-cote' },
                 h('p', { class: 'entree-cout', text: formatEuro(log.cout) }),
                 h('span', { class: 'badge', text: PAR_LABEL[log.realise_par] }),
+                log.plan_id ? h('span', { class: 'badge badge-suivi', text: 'Suivi', title: "Rattaché à une tâche du suivi d'entretien" }) : null,
                 h(
                     'div',
                     { class: 'actions-ligne' },
@@ -332,7 +333,7 @@
                         class: 'vide',
                         text: hasFilters()
                             ? 'Aucun entretien ne correspond à ces filtres.'
-                            : 'Aucun entretien enregistré. Ajoute le premier avec « + Entretien ».'
+                            : 'Aucun entretien enregistré. Ajoute le premier avec « + Ajouter ».'
                     })
                 );
             } else {
@@ -416,10 +417,8 @@
     }
 
     function dernierTexte(plan) {
-        const parts = [];
-        if (plan.derniere_date) parts.push(formatDate(plan.derniere_date));
-        if (plan.dernier_km !== null && plan.dernier_km !== undefined) parts.push(formatKm(plan.dernier_km));
-        return parts.length ? `Dernier : ${parts.join(' · ')}` : 'Dernier entretien non renseigné';
+        if (!plan.derniere_date) return 'Non suivi : aucun entretien rattaché';
+        return `Dernier entretien : ${formatDate(plan.derniere_date)} · ${formatKm(plan.dernier_km)}`;
     }
 
     function planCard(plan) {
@@ -447,7 +446,7 @@
                     class: 'echeance-ligne',
                     text: e.erreur
                         ? `Données invalides : ${e.erreur}`
-                        : 'Renseigne le dernier entretien pour activer le suivi.'
+                        : 'Aucun entretien rattaché : utilise « Marquer comme fait » pour activer le suivi.'
                 })
             );
         }
@@ -527,6 +526,56 @@
             )
         );
     }
+    function openChoixAjout() {
+        setMessage('');
+        const dialog = document.getElementById('dialog-confirm');
+        let choix = null;
+
+        const option = (titre, detail, valeur) =>
+            h(
+                'button',
+                {
+                    type: 'button',
+                    class: 'choix-ajout',
+                    onclick: () => {
+                        choix = valeur;
+                        dialog.close();
+                    }
+                },
+                h('span', { class: 'choix-titre', text: titre }),
+                h('span', { class: 'muted', text: detail })
+            );
+
+        dialog.replaceChildren(
+            h(
+                'div',
+                { class: 'formulaire' },
+                h('h2', { text: 'Ajouter' }),
+                option("Suivi d'entretien", 'Choisir une tâche à marquer comme faite', 'suivi'),
+                option('Tâche spéciale', "Entretien libre ajouté à l'historique", 'special'),
+                h(
+                    'div',
+                    { class: 'actions' },
+                    h('button', { type: 'button', class: 'btn btn-secondaire', text: 'Annuler', onclick: () => dialog.close() })
+                )
+            )
+        );
+
+        dialog.addEventListener(
+            'close',
+            async () => {
+                dialog.replaceChildren();
+                if (choix === 'suivi') {
+                    onglet = 'entretien';
+                    await render();
+                } else if (choix === 'special') {
+                    await openLogForm(null);
+                }
+            },
+            { once: true }
+        );
+        dialog.showModal();
+    }
 
     async function openPlanForm(plan) {
         setMessage('');
@@ -547,7 +596,7 @@
         setMessage('');
         const confirmed = await MG.confirmDialog({
             titre: 'Supprimer cette tâche ?',
-            message: `« ${plan.tache} » sera retirée des entretiens prévus. L'historique déjà enregistré n'est pas touché.`,
+            message: `« ${plan.tache} » sera retirée du suivi d'entretien. Les entrées rattachées restent dans l'historique.`,
             action: 'Supprimer'
         });
         if (!confirmed) return;
