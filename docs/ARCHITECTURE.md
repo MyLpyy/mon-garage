@@ -62,6 +62,7 @@ Electron, HTML/CSS/JS vanilla, SQLite via better-sqlite3, electron-builder (NSIS
 | `documents:list` | Documents du véhicule et pièces des entretiens, avec miniatures | Appelant de confiance, id validé |
 | `documents:add` | Dialogue natif et ajout de documents rattachés au véhicule | Véhicule existant, extension, taille, contenu réel, limite de 100 |
 | `documents:remove` | Supprime un document du véhicule (jamais une pièce d'entretien) | Id validé, `log_id` vide exigé |
+| `export:vehicle` | Dialogue de dossier, puis création du dossier de revente (CSV, PDF, fichiers copiés) | Appelant de confiance, id validé, chemins sources reconstruits depuis la base, dossier existant jamais écrasé |
 
 Autres protections : navigation interne bloquée (`will-navigate`), ouverture de fenêtres refusée (sauf lien http/https envoyé au navigateur), webviews interdites, permissions Chromium refusées, `sandbox: true`.
 
@@ -135,6 +136,9 @@ Tables : vehicles, maintenance_logs, maintenance_plans, goals, parts, attachment
 ## Export par véhicule (état étape 9b)
 - `src/main/vehicle-report.js` : construit le rapport (fiche, historique, accessoires montés, échéances, plan de copie des fichiers) et le CSV. Sans dépendance à Electron (testé par `tests/vehicle-report-smoke.js`).
 - Les noms de fichiers exportés sont nettoyés (caractères interdits sous Windows, noms réservés, doublons) ; les fichiers sources sont désignés par leur chemin relatif en base, jamais fourni par le renderer.
+- `src/main/report-html.js` : HTML du rapport (tout le texte échappé, photo acceptée seulement en data URL JPEG). Testé par `tests/report-html-smoke.js`.
+- `src/main/vehicle-export.js` : écrit le dossier (CSV avec BOM, copie des fichiers, PDF). Le PDF est imprimé par une fenêtre cachée, sans JavaScript, chargée depuis un fichier HTML temporaire supprimé ensuite. En cas d'erreur, le dossier partiel est supprimé.
+- Interface : bouton « Exporter » dans l'en-tête de la fiche (`src/renderer/js/export-ui.js`).
 
 ## Fichiers joints
 Copie dans `userData/attachments/<vehicle_id>/`, noms nettoyés, extensions jpg/png/webp/pdf, 50 Mo max.

@@ -1509,3 +1509,12 @@ select option {
   margin: 0;
   font-weight: 600;
 }
+
+/* Export par véhicule */
+.export-avertissements {
+  margin: 0.3rem 0 0;
+  padding-left: 1.2rem;
+  color: var(--bientot);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}

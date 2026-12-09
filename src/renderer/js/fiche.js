@@ -66,6 +66,13 @@
                 h('p', { class: 'etiquette accent-texte', text: `${TYPE_LABEL[vehicle.type]} · ${vehicle.annee}` }),
                 h('h1', { text: `${vehicle.marque} ${vehicle.modele}` })
             ),
+            h('button', {
+                type: 'button',
+                class: 'btn btn-secondaire',
+                text: 'Exporter',
+                title: 'Créer un dossier de revente : historique CSV, rapport PDF et fichiers',
+                onclick: (event) => MG.exporterVehicule(vehicle, setMessage, event.currentTarget)
+            }),
             h('button', { type: 'button', class: 'btn btn-primaire', text: '+ Ajouter', onclick: openChoixAjout })
         );
 
