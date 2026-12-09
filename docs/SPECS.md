@@ -8,7 +8,7 @@ Application de bureau Windows, locale et hors-ligne, pour suivre l'entretien de 
 - Fiche véhicule à onglets : Résumé, Historique (filtrable), Suivi d'entretien, Objectifs et pièces, Documents.
 - Alertes d'échéances et tableau de bord.
 - Modèles d'entretien préremplis moto et voiture, modifiables.
-- Extras : graphiques de coûts, export CSV/PDF, export/import JSON (base + pièces jointes).
+- Extras : graphiques de coûts, export par véhicule (CSV, PDF et fichiers), sauvegarde et restauration complètes (dossier : base SQLite, photos et pièces jointes).
 
 Hors périmètre V1 : mobile, synchronisation, comptes, immatriculation, VIN.
 
@@ -91,6 +91,27 @@ contextIsolation true, nodeIntegration false, preload.js exposant une API IPC mi
 - Supprimer une tâche détache ses entrées, qui restent dans l'historique.
 - Pour déclarer un entretien ancien, on utilise « Marquer comme fait » avec une date passée.
 - Le bouton « + Ajouter » de la fiche propose deux choix : « Suivi d'entretien » (ouvre l'onglet pour marquer une tâche comme faite) et « Tâche spéciale » (formulaire d'entretien libre, non rattaché). Les entrées rattachées portent le repère « Suivi » dans l'historique.
+
+## 7 quinquies. Documents du véhicule
+- L'onglet Documents contient deux sections : « Documents du véhicule » (fichiers rattachés au véhicule, sans entretien : factures, manuel, photos) et « Pièces des entretiens » (liste en lecture seule des pièces jointes des entrées d'historique, avec la date et le type de l'entrée).
+- Formats et limites : jpg, png, webp, pdf ; 50 Mo par fichier ; 20 fichiers par ajout ; 100 documents par véhicule.
+- Un document se supprime depuis l'onglet. Une pièce d'entretien se supprime depuis son entrée d'historique.
+- Supprimer un véhicule supprime ses documents et leurs fichiers.
+
+## 7 sexies. Export par véhicule (dossier de revente)
+- Un bouton « Exporter » sur la fiche crée, dans un dossier choisi, un sous-dossier « Marque Modèle - export AAAA-MM-JJ ».
+- Contenu : `historique.csv` (tout l'historique, sans filtre), `rapport.pdf`, `pieces-jointes/` (fichiers des entretiens, nommés date_type_nom) et `documents/`.
+- Le rapport contient : la fiche (caractéristiques, kilométrage, notes du véhicule), l'historique complet avec son coût total, les accessoires et pièces montés, les prochaines échéances et la liste des documents.
+- Exclus : objectifs non montés, pièces non montées (y compris « reçues »), budgets, liens et boutiques des pièces.
+- Le CSV utilise « ; » comme séparateur et la virgule décimale, et neutralise les cellules commençant par =, +, - ou @.
+- L'export est une archive : il n'est pas réimportable. La restauration passe par la sauvegarde globale.
+
+## 7 septies. Sauvegarde et restauration
+- Une page « Sauvegarde » (menu latéral) propose « Créer une sauvegarde » et « Restaurer une sauvegarde ».
+- Une sauvegarde est un dossier « Mon garage - sauvegarde AAAA-MM-JJ » contenant `mon-garage.db` (copie cohérente de la base), `manifest.json` (date, version de l'application et de la base, nombres de véhicules, d'entretiens et de fichiers), `photos/` et `attachments/` (fichiers référencés par la base).
+- La restauration remplace toutes les données actuelles, après confirmation. Une copie de sécurité automatique est d'abord créée dans `%APPDATA%\mon-garage\sauvegardes-auto\` (les 5 plus récentes sont conservées).
+- Une sauvegarde faite avec une version plus ancienne est mise à niveau avant import. Une sauvegarde plus récente que l'application est refusée.
+- Les données sont importées en une seule transaction : en cas d'erreur, rien n'est modifié. Les fichiers manquants dans la sauvegarde sont signalés.
 
 ## 8. Design
 Thème « Télémétrie », inspiré d'un tableau de bord de moto de course (rouge, noir, blanc Ducati) :

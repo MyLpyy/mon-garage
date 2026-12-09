@@ -12,10 +12,12 @@ async function init() {
 
   document.getElementById('nav-garage').addEventListener('click', () => {
     if (MG.dashboard.isOpen()) MG.dashboard.close();
+    else if (MG.backup.isOpen()) MG.backup.close();
     else if (MG.fiche.isOpen()) MG.fiche.close();
   });
 
   document.getElementById('nav-dashboard').addEventListener('click', () => MG.dashboard.open());
+  document.getElementById('nav-sauvegarde').addEventListener('click', () => MG.backup.open());
 }
 
 init().catch((err) => {

@@ -59,6 +59,15 @@ Electron, HTML/CSS/JS vanilla, SQLite via better-sqlite3, electron-builder (NSIS
 | `parts:create`, `parts:update`, `parts:remove` | Gestion des pièces | Données validées côté main, lien http/https uniquement |
 | `parts:add-to-history` | Crée une entrée d'historique et lie la pièce (transaction) | Données validées, pièces jointes via jetons |
 | `dashboard:get` | Alertes en retard, totaux, coûts par mois et par type, avec filtre véhicule facultatif | Appelant de confiance, id validé |
+| `documents:list` | Documents du véhicule et pièces des entretiens, avec miniatures | Appelant de confiance, id validé |
+| `documents:add` | Dialogue natif et ajout de documents rattachés au véhicule | Véhicule existant, extension, taille, contenu réel, limite de 100 |
+| `documents:remove` | Supprime un document du véhicule (jamais une pièce d'entretien) | Id validé, `log_id` vide exigé |
+| `export:vehicle` | Dialogue de dossier, puis création du dossier de revente (CSV, PDF, fichiers copiés) | Appelant de confiance, id validé, chemins sources reconstruits depuis la base, dossier existant jamais écrasé |
+| `backup:create` | Dialogue de dossier, puis création d'une sauvegarde (base, manifeste, fichiers référencés) | Appelant de confiance, dossier existant jamais écrasé |
+| `backup:pick` | Dialogue de dossier, contrôle d'une sauvegarde sur une copie de travail, renvoie un jeton et un résumé | Manifeste, version et intégrité vérifiés ; chemin jamais renvoyé au renderer |
+| `backup:restore` | Copie de sécurité, puis remplacement des données et des fichiers | Jeton connu uniquement ; transaction unique |
+| `backup:discard` | Abandonne une sauvegarde sélectionnée | Jeton connu uniquement |
+| `backup:reload` | Recharge la fenêtre après une restauration | Appelant de confiance |
 
 Autres protections : navigation interne bloquée (`will-navigate`), ouverture de fenêtres refusée (sauf lien http/https envoyé au navigateur), webviews interdites, permissions Chromium refusées, `sandbox: true`.
 
@@ -122,6 +131,25 @@ Tables : vehicles, maintenance_logs, maintenance_plans, goals, parts, attachment
 - `plans.dernieresEntrees` retient, pour chaque tâche, l'entrée rattachée la plus récente (date puis identifiant). `listPlansWithDue` et `summariesByVehicle` en tirent `derniere_date`, `dernier_km` et `dernier_log_id`. Aucune entrée rattachée donne le statut `inconnu`.
 - Les colonnes `maintenance_plans.derniere_date` et `dernier_km` ne sont plus lues ni écrites.
 - Interface : `fiche.js` ouvre un petit dialogue à deux choix depuis « + Ajouter » ; `plan-form.js` ne contient plus que le nom de la tâche et ses intervalles.
+
+## Documents (état étape 9)
+- `src/main/documents.js` : requêtes sans Electron (testé par `tests/documents-smoke.js`). Un document est une ligne de `attachments` dont `log_id` est vide.
+- Aucune migration : les fichiers restent dans `userData/attachments/<id du véhicule>/`.
+- `commitStaged` accepte `logId = null` (limite de 100 documents par véhicule). L'ouverture d'un document réutilise `attachments:open`.
+- Interface : `src/renderer/js/documents.js` construit l'onglet (documents du véhicule, pièces des entretiens regroupées par entrée) ; `fiche.js` ne fait que l'appeler.
+
+## Export par véhicule (état étape 9b)
+- `src/main/vehicle-report.js` : construit le rapport (fiche, historique, accessoires montés, échéances, plan de copie des fichiers) et le CSV. Sans dépendance à Electron (testé par `tests/vehicle-report-smoke.js`).
+- Les noms de fichiers exportés sont nettoyés (caractères interdits sous Windows, noms réservés, doublons) ; les fichiers sources sont désignés par leur chemin relatif en base, jamais fourni par le renderer.
+- `src/main/report-html.js` : HTML du rapport (tout le texte échappé, photo acceptée seulement en data URL JPEG). Testé par `tests/report-html-smoke.js`.
+- `src/main/vehicle-export.js` : écrit le dossier (CSV avec BOM, copie des fichiers, PDF). Le PDF est imprimé par une fenêtre cachée, sans JavaScript, chargée depuis un fichier HTML temporaire supprimé ensuite. En cas d'erreur, le dossier partiel est supprimé.
+- Interface : bouton « Exporter » dans l'en-tête de la fiche (`src/renderer/js/export-ui.js`).
+
+## Sauvegarde et restauration (état étape 9c)
+- `src/main/backup.js` : logique sans Electron (testée par `tests/backup-smoke.js`) : manifeste, inspection d'une sauvegarde sur une copie de travail migrée, remplacement des données par `ATTACH` + `INSERT … SELECT` dans une transaction, copie des compteurs `sqlite_sequence`, nettoyage des copies automatiques.
+- Seuls les fichiers référencés par la base, dont le chemin respecte les expressions régulières strictes (`isValidPhotoPath`, `ATTACHMENT_PATH_PATTERN`), sont sauvegardés et restaurés. `ATTACHMENT_PATH_PATTERN` est défini dans `documents.js` et partagé avec `attachments.js`.
+- `src/main/backup-files.js` : partie Electron. La restauration se fait en deux étapes (`backup:pick` puis `backup:restore` avec un jeton) : le renderer ne fournit jamais de chemin. Ordre : copie de sécurité dans `userData/sauvegardes-auto/`, fichiers de la sauvegarde copiés dans `userData/_restore/`, remplacement de la base en transaction, échange des dossiers `photos` et `attachments` (retour arrière en cas d'échec). `_restore` est vidé à chaque démarrage.
+- Interface : `src/renderer/js/backup.js` (page « Sauvegarde », entrée de menu S). La restauration enchaîne `pick` (contrôle et résumé), une confirmation, `restore`, puis `reload` de la fenêtre. La navigation reste gérée par le masquage des vues `vue-garage`, `vue-fiche`, `vue-dashboard` et `vue-sauvegarde`.
 
 ## Fichiers joints
 Copie dans `userData/attachments/<vehicle_id>/`, noms nettoyés, extensions jpg/png/webp/pdf, 50 Mo max.

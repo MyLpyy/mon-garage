@@ -4,12 +4,12 @@ const { app, dialog, nativeImage, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const documents = require('./documents');
 
 const MAX_BYTES = 50 * 1024 * 1024;
 const MAX_FILES_PER_LOG = 20;
 const EXTENSIONS = { '.jpg': 'photo', '.jpeg': 'photo', '.png': 'photo', '.webp': 'photo', '.pdf': 'pdf' };
-const PATH_PATTERN =
-    /^attachments\/[1-9]\d{0,9}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp|pdf)$/;
+const PATH_PATTERN = documents.ATTACHMENT_PATH_PATTERN;
 
 const staged = new Map();
 const thumbnailCache = new Map();
@@ -138,9 +138,17 @@ function commitStaged(db, vehicleId, logId, tokens) {
     if (list.length === 0) return;
     if (!Number.isInteger(vehicleId) || vehicleId < 1) throw new Error('Véhicule invalide');
 
-    const existing = db.prepare('SELECT COUNT(*) AS n FROM attachments WHERE log_id = ?').get(logId).n;
-    if (existing + list.length > MAX_FILES_PER_LOG) {
-        throw new Error(`trop de pièces jointes (${MAX_FILES_PER_LOG} maximum par entretien)`);
+    const isDocument = logId === null;
+    const limit = isDocument ? documents.MAX_DOCUMENTS_PER_VEHICLE : MAX_FILES_PER_LOG;
+    const existing = isDocument
+        ? documents.countDocuments(db, vehicleId)
+        : db.prepare('SELECT COUNT(*) AS n FROM attachments WHERE log_id = ?').get(logId).n;
+    if (existing + list.length > limit) {
+        throw new Error(
+            isDocument
+                ? `trop de documents (${limit} maximum par véhicule)`
+                : `trop de pièces jointes (${limit} maximum par entretien)`
+        );
     }
 
     const folder = path.join(rootDir(), String(vehicleId));
@@ -213,6 +221,36 @@ async function openAttachment(db, id) {
     return true;
 }
 
+function withThumbnail(row) {
+    return {
+        id: row.id,
+        type: row.type,
+        nom_original: row.nom_original,
+        created_at: row.created_at,
+        thumbnail: row.type === 'photo' ? thumbnail(row.chemin) : null
+    };
+}
+
+function listForVehicle(db, vehicleId) {
+    return {
+        documents: documents.listDocumentRows(db, vehicleId).map(withThumbnail),
+        entretiens: documents.listEntryRows(db, vehicleId).map((row) => ({
+            ...withThumbnail(row),
+            log_id: row.log_id,
+            log_date: row.log_date,
+            log_type: row.log_type
+        }))
+    };
+}
+
+function removeDocument(db, id) {
+    const row = documents.getDocumentRow(db, id);
+    if (!row) return false;
+    removeFile(row.chemin);
+    documents.deleteDocumentRow(db, row.id);
+    return true;
+}
+
 module.exports = {
     cleanupTmp,
     stageFiles,
@@ -222,5 +260,8 @@ module.exports = {
     deleteLogAttachments,
     deleteVehicleFolder,
     listForLogs,
-    openAttachment
+    openAttachment,
+    listForVehicle,
+    absolutePath,
+    removeDocument
 };

@@ -9,6 +9,8 @@ const dashboardApi = require('./dashboard');
 const files = require('./files');
 const attachments = require('./attachments');
 const { getSpecSchema, isValidPhotoPath } = require('./specs');
+const vehicleExport = require('./vehicle-export');
+const backupFiles = require('./backup-files');
 
 function isSafeExternalUrl(value) {
   if (typeof value !== 'string' || value.length === 0 || value.length > 2048) {
@@ -30,6 +32,7 @@ function tokensOf(input) {
 
 function registerIpc(getMainWindow, getDb) {
   attachments.cleanupTmp();
+  backupFiles.cleanupRestoreTmp();
 
   const isTrusted = (event) => {
     const win = getMainWindow();
@@ -270,6 +273,52 @@ function registerIpc(getMainWindow, getDb) {
   });
 
   handleSafe('attachments:open', (id) => attachments.openAttachment(getDb(), id));
+
+  /* ---------- Documents du véhicule ---------- */
+
+  handleSafe('documents:list', (vehicleId) => attachments.listForVehicle(getDb(), vehicleId));
+
+  handleSafe('documents:add', async (vehicleId) => {
+    const db = getDb();
+    if (!Number.isInteger(vehicleId) || vehicleId < 1) throw new Error('Véhicule invalide');
+    if (!dbApi.getVehicle(db, vehicleId)) throw new Error('Véhicule introuvable');
+    const staged = await attachments.stageFiles(getMainWindow());
+    if (staged.canceled) return { canceled: true, ajoutes: 0, errors: [] };
+    const tokens = staged.files.map((file) => file.token);
+    try {
+      attachments.commitStaged(db, vehicleId, null, tokens);
+    } catch (err) {
+      attachments.discardStaged(tokens);
+      throw err;
+    }
+    return { canceled: false, ajoutes: tokens.length, errors: staged.errors };
+  });
+
+  handleSafe('documents:remove', (id) => attachments.removeDocument(getDb(), id));
+
+  /* ---------- Export ---------- */
+
+  handleSafe('export:vehicle', (vehicleId) => vehicleExport.exportVehicle(getMainWindow(), getDb(), vehicleId));
+
+  /* ---------- Sauvegarde et restauration ---------- */
+
+  handleSafe('backup:create', () => backupFiles.exportBackup(getMainWindow(), getDb()));
+
+  handleSafe('backup:pick', () => backupFiles.pickBackup(getMainWindow()));
+
+  handleSafe('backup:restore', (token) => backupFiles.restoreBackup(getDb(), token));
+
+  handleSafe('backup:discard', (token) => {
+    backupFiles.discard(token);
+    return true;
+  });
+
+  handleSafe('backup:reload', () => {
+    const win = getMainWindow();
+    if (win) win.webContents.reload();
+    return true;
+  });
+
 }
 
 module.exports = { registerIpc, isSafeExternalUrl };

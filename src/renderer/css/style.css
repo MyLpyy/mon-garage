@@ -1475,3 +1475,58 @@ select option {
 .badge-suivi {
   background: var(--accent);
 }
+
+/* Documents du véhicule */
+.documents-liste {
+  margin-top: 0.9rem;
+}
+
+.fichier img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+}
+
+.fichier .piece-icone {
+  width: 44px;
+  height: 44px;
+}
+
+.fichier .etiquette {
+  white-space: nowrap;
+}
+
+.documents-groupes {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 0.9rem;
+}
+
+.documents-groupe-titre {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Export par véhicule */
+.export-avertissements {
+  margin: 0.3rem 0 0;
+  padding-left: 1.2rem;
+  color: var(--bientot);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+/* Page Sauvegarde */
+.sauvegarde-bloc {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.sauvegarde-bloc p {
+  margin: 0;
+}

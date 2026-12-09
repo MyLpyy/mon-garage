@@ -9,9 +9,10 @@
         { id: 'resume', label: 'Résumé' },
         { id: 'historique', label: 'Historique' },
         { id: 'entretien', label: 'Suivi d\'entretien' },
-        { id: 'objectifs', label: 'Objectifs et pièces' }
+        { id: 'objectifs', label: 'Objectifs et pièces' },
+        { id: 'documents', label: 'Documents' }
     ];
-    const ONGLETS_A_VENIR = ['Documents'];
+    const ONGLETS_A_VENIR = [];
 
     let schema = null;
     let vehicle = null;
@@ -65,6 +66,13 @@
                 h('p', { class: 'etiquette accent-texte', text: `${TYPE_LABEL[vehicle.type]} · ${vehicle.annee}` }),
                 h('h1', { text: `${vehicle.marque} ${vehicle.modele}` })
             ),
+            h('button', {
+                type: 'button',
+                class: 'btn btn-secondaire',
+                text: 'Exporter',
+                title: 'Créer un dossier de revente : historique CSV, rapport PDF et fichiers',
+                onclick: (event) => MG.exporterVehicule(vehicle, setMessage, event.currentTarget)
+            }),
             h('button', { type: 'button', class: 'btn btn-primaire', text: '+ Ajouter', onclick: openChoixAjout })
         );
 
@@ -101,6 +109,7 @@
         if (onglet === 'resume') await renderResume(contenu);
         else if (onglet === 'entretien') await renderPlans(contenu);
         else if (onglet === 'objectifs') await renderObjectifs(contenu);
+        else if (onglet === 'documents') await MG.renderDocuments(contenu, vehicle, setMessage);
         else await renderHistorique(contenu);
     }
 
@@ -516,7 +525,7 @@
             aSaisir
                 ? h('p', {
                     class: 'aide',
-                    text: "Pour activer le suivi d'une tâche, renseigne son dernier entretien (Modifier) ou utilise « Marquer comme fait »."
+                    text: "Pour activer le suivi d'une tâche, utilise « Marquer comme fait » (avec une date passée pour un entretien déjà réalisé)."
                 })
                 : null,
             h(
