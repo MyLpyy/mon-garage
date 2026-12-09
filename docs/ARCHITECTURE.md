@@ -63,6 +63,11 @@ Electron, HTML/CSS/JS vanilla, SQLite via better-sqlite3, electron-builder (NSIS
 | `documents:add` | Dialogue natif et ajout de documents rattachés au véhicule | Véhicule existant, extension, taille, contenu réel, limite de 100 |
 | `documents:remove` | Supprime un document du véhicule (jamais une pièce d'entretien) | Id validé, `log_id` vide exigé |
 | `export:vehicle` | Dialogue de dossier, puis création du dossier de revente (CSV, PDF, fichiers copiés) | Appelant de confiance, id validé, chemins sources reconstruits depuis la base, dossier existant jamais écrasé |
+| `backup:create` | Dialogue de dossier, puis création d'une sauvegarde (base, manifeste, fichiers référencés) | Appelant de confiance, dossier existant jamais écrasé |
+| `backup:pick` | Dialogue de dossier, contrôle d'une sauvegarde sur une copie de travail, renvoie un jeton et un résumé | Manifeste, version et intégrité vérifiés ; chemin jamais renvoyé au renderer |
+| `backup:restore` | Copie de sécurité, puis remplacement des données et des fichiers | Jeton connu uniquement ; transaction unique |
+| `backup:discard` | Abandonne une sauvegarde sélectionnée | Jeton connu uniquement |
+| `backup:reload` | Recharge la fenêtre après une restauration | Appelant de confiance |
 
 Autres protections : navigation interne bloquée (`will-navigate`), ouverture de fenêtres refusée (sauf lien http/https envoyé au navigateur), webviews interdites, permissions Chromium refusées, `sandbox: true`.
 
@@ -143,6 +148,7 @@ Tables : vehicles, maintenance_logs, maintenance_plans, goals, parts, attachment
 ## Sauvegarde et restauration (état étape 9c)
 - `src/main/backup.js` : logique sans Electron (testée par `tests/backup-smoke.js`) : manifeste, inspection d'une sauvegarde sur une copie de travail migrée, remplacement des données par `ATTACH` + `INSERT … SELECT` dans une transaction, copie des compteurs `sqlite_sequence`, nettoyage des copies automatiques.
 - Seuls les fichiers référencés par la base, dont le chemin respecte les expressions régulières strictes (`isValidPhotoPath`, `ATTACHMENT_PATH_PATTERN`), sont sauvegardés et restaurés. `ATTACHMENT_PATH_PATTERN` est défini dans `documents.js` et partagé avec `attachments.js`.
+- `src/main/backup-files.js` : partie Electron. La restauration se fait en deux étapes (`backup:pick` puis `backup:restore` avec un jeton) : le renderer ne fournit jamais de chemin. Ordre : copie de sécurité dans `userData/sauvegardes-auto/`, fichiers de la sauvegarde copiés dans `userData/_restore/`, remplacement de la base en transaction, échange des dossiers `photos` et `attachments` (retour arrière en cas d'échec). `_restore` est vidé à chaque démarrage.
 
 ## Fichiers joints
 Copie dans `userData/attachments/<vehicle_id>/`, noms nettoyés, extensions jpg/png/webp/pdf, 50 Mo max.

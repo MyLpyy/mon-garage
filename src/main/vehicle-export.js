@@ -95,4 +95,4 @@ async function exportVehicle(parentWindow, db, vehicleId) {
     return { canceled: false, dossier: cible, nb_fichiers: copies, avertissements };
 }
 
-module.exports = { exportVehicle };
+module.exports = { exportVehicle, createUniqueFolder };

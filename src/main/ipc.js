@@ -10,6 +10,7 @@ const files = require('./files');
 const attachments = require('./attachments');
 const { getSpecSchema, isValidPhotoPath } = require('./specs');
 const vehicleExport = require('./vehicle-export');
+const backupFiles = require('./backup-files');
 
 function isSafeExternalUrl(value) {
   if (typeof value !== 'string' || value.length === 0 || value.length > 2048) {
@@ -31,6 +32,7 @@ function tokensOf(input) {
 
 function registerIpc(getMainWindow, getDb) {
   attachments.cleanupTmp();
+  backupFiles.cleanupRestoreTmp();
 
   const isTrusted = (event) => {
     const win = getMainWindow();
@@ -297,6 +299,25 @@ function registerIpc(getMainWindow, getDb) {
   /* ---------- Export ---------- */
 
   handleSafe('export:vehicle', (vehicleId) => vehicleExport.exportVehicle(getMainWindow(), getDb(), vehicleId));
+
+  /* ---------- Sauvegarde et restauration ---------- */
+
+  handleSafe('backup:create', () => backupFiles.exportBackup(getMainWindow(), getDb()));
+
+  handleSafe('backup:pick', () => backupFiles.pickBackup(getMainWindow()));
+
+  handleSafe('backup:restore', (token) => backupFiles.restoreBackup(getDb(), token));
+
+  handleSafe('backup:discard', (token) => {
+    backupFiles.discard(token);
+    return true;
+  });
+
+  handleSafe('backup:reload', () => {
+    const win = getMainWindow();
+    if (win) win.webContents.reload();
+    return true;
+  });
 
 }
 

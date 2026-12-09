@@ -63,5 +63,12 @@ contextBridge.exposeInMainWorld('api', {
   },
   exporter: {
     vehicle: (vehicleId) => call('export:vehicle', vehicleId)
+  },
+  backup: {
+    create: () => call('backup:create'),
+    pick: () => call('backup:pick'),
+    restore: (token) => call('backup:restore', token),
+    discard: (token) => call('backup:discard', token),
+    reload: () => call('backup:reload')
   }
 });
