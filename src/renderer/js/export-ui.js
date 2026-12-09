@@ -14,11 +14,11 @@
                     paragraphes.map((texte) => h('p', { class: 'notes-texte', text: texte })),
                     avertissements.length > 0
                         ? h(
-                              'div',
-                              {},
-                              h('p', { text: "Certains fichiers n'ont pas pu être copiés :" }),
-                              h('ul', { class: 'export-avertissements' }, avertissements.map((a) => h('li', { text: a })))
-                          )
+                            'div',
+                            {},
+                            h('p', { text: "Certains fichiers n'ont pas pu être copiés :" }),
+                            h('ul', { class: 'export-avertissements' }, avertissements.map((a) => h('li', { text: a })))
+                        )
                         : null,
                     h(
                         'div',
@@ -60,4 +60,5 @@
     }
 
     MG.exporterVehicule = exporterVehicule;
+    MG.afficherInfo = afficherInfo;
 })();

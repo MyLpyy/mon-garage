@@ -149,6 +149,7 @@ Tables : vehicles, maintenance_logs, maintenance_plans, goals, parts, attachment
 - `src/main/backup.js` : logique sans Electron (testée par `tests/backup-smoke.js`) : manifeste, inspection d'une sauvegarde sur une copie de travail migrée, remplacement des données par `ATTACH` + `INSERT … SELECT` dans une transaction, copie des compteurs `sqlite_sequence`, nettoyage des copies automatiques.
 - Seuls les fichiers référencés par la base, dont le chemin respecte les expressions régulières strictes (`isValidPhotoPath`, `ATTACHMENT_PATH_PATTERN`), sont sauvegardés et restaurés. `ATTACHMENT_PATH_PATTERN` est défini dans `documents.js` et partagé avec `attachments.js`.
 - `src/main/backup-files.js` : partie Electron. La restauration se fait en deux étapes (`backup:pick` puis `backup:restore` avec un jeton) : le renderer ne fournit jamais de chemin. Ordre : copie de sécurité dans `userData/sauvegardes-auto/`, fichiers de la sauvegarde copiés dans `userData/_restore/`, remplacement de la base en transaction, échange des dossiers `photos` et `attachments` (retour arrière en cas d'échec). `_restore` est vidé à chaque démarrage.
+- Interface : `src/renderer/js/backup.js` (page « Sauvegarde », entrée de menu S). La restauration enchaîne `pick` (contrôle et résumé), une confirmation, `restore`, puis `reload` de la fenêtre. La navigation reste gérée par le masquage des vues `vue-garage`, `vue-fiche`, `vue-dashboard` et `vue-sauvegarde`.
 
 ## Fichiers joints
 Copie dans `userData/attachments/<vehicle_id>/`, noms nettoyés, extensions jpg/png/webp/pdf, 50 Mo max.
