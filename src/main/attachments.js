@@ -9,8 +9,7 @@ const documents = require('./documents');
 const MAX_BYTES = 50 * 1024 * 1024;
 const MAX_FILES_PER_LOG = 20;
 const EXTENSIONS = { '.jpg': 'photo', '.jpeg': 'photo', '.png': 'photo', '.webp': 'photo', '.pdf': 'pdf' };
-const PATH_PATTERN =
-    /^attachments\/[1-9]\d{0,9}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp|pdf)$/;
+const PATH_PATTERN = documents.ATTACHMENT_PATH_PATTERN;
 
 const staged = new Map();
 const thumbnailCache = new Map();

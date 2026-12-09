@@ -140,6 +140,10 @@ Tables : vehicles, maintenance_logs, maintenance_plans, goals, parts, attachment
 - `src/main/vehicle-export.js` : écrit le dossier (CSV avec BOM, copie des fichiers, PDF). Le PDF est imprimé par une fenêtre cachée, sans JavaScript, chargée depuis un fichier HTML temporaire supprimé ensuite. En cas d'erreur, le dossier partiel est supprimé.
 - Interface : bouton « Exporter » dans l'en-tête de la fiche (`src/renderer/js/export-ui.js`).
 
+## Sauvegarde et restauration (état étape 9c)
+- `src/main/backup.js` : logique sans Electron (testée par `tests/backup-smoke.js`) : manifeste, inspection d'une sauvegarde sur une copie de travail migrée, remplacement des données par `ATTACH` + `INSERT … SELECT` dans une transaction, copie des compteurs `sqlite_sequence`, nettoyage des copies automatiques.
+- Seuls les fichiers référencés par la base, dont le chemin respecte les expressions régulières strictes (`isValidPhotoPath`, `ATTACHMENT_PATH_PATTERN`), sont sauvegardés et restaurés. `ATTACHMENT_PATH_PATTERN` est défini dans `documents.js` et partagé avec `attachments.js`.
+
 ## Fichiers joints
 Copie dans `userData/attachments/<vehicle_id>/`, noms nettoyés, extensions jpg/png/webp/pdf, 50 Mo max.
 

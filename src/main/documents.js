@@ -1,6 +1,7 @@
 'use strict';
 
 const MAX_DOCUMENTS_PER_VEHICLE = 100;
+const ATTACHMENT_PATH_PATTERN = /^attachments\/[1-9]\d{0,9}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp|pdf)$/;
 
 function checkId(value, label) {
     if (!Number.isInteger(value) || value < 1) throw new Error(`${label} invalide`);
@@ -53,5 +54,6 @@ module.exports = {
     listDocumentRows,
     listEntryRows,
     getDocumentRow,
-    deleteDocumentRow
+    deleteDocumentRow,
+    ATTACHMENT_PATH_PATTERN
 };

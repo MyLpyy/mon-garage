@@ -106,6 +106,13 @@ contextIsolation true, nodeIntegration false, preload.js exposant une API IPC mi
 - Le CSV utilise « ; » comme séparateur et la virgule décimale, et neutralise les cellules commençant par =, +, - ou @.
 - L'export est une archive : il n'est pas réimportable. La restauration passe par la sauvegarde globale.
 
+## 7 septies. Sauvegarde et restauration
+- Une page « Sauvegarde » (menu latéral) propose « Créer une sauvegarde » et « Restaurer une sauvegarde ».
+- Une sauvegarde est un dossier « Mon garage - sauvegarde AAAA-MM-JJ » contenant `mon-garage.db` (copie cohérente de la base), `manifest.json` (date, version de l'application et de la base, nombres de véhicules, d'entretiens et de fichiers), `photos/` et `attachments/` (fichiers référencés par la base).
+- La restauration remplace toutes les données actuelles, après confirmation. Une copie de sécurité automatique est d'abord créée dans `%APPDATA%\mon-garage\sauvegardes-auto\` (les 5 plus récentes sont conservées).
+- Une sauvegarde faite avec une version plus ancienne est mise à niveau avant import. Une sauvegarde plus récente que l'application est refusée.
+- Les données sont importées en une seule transaction : en cas d'erreur, rien n'est modifié. Les fichiers manquants dans la sauvegarde sont signalés.
+
 ## 8. Design
 Thème « Télémétrie », inspiré d'un tableau de bord de moto de course (rouge, noir, blanc Ducati) :
 - Fond noir mat `#0a0a0a`, surfaces `#141414`, contours `#262626`, texte clair, pas d'effet de verre.
