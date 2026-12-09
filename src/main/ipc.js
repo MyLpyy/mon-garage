@@ -9,6 +9,7 @@ const dashboardApi = require('./dashboard');
 const files = require('./files');
 const attachments = require('./attachments');
 const { getSpecSchema, isValidPhotoPath } = require('./specs');
+const vehicleExport = require('./vehicle-export');
 
 function isSafeExternalUrl(value) {
   if (typeof value !== 'string' || value.length === 0 || value.length > 2048) {
@@ -292,7 +293,11 @@ function registerIpc(getMainWindow, getDb) {
   });
 
   handleSafe('documents:remove', (id) => attachments.removeDocument(getDb(), id));
-  
+
+  /* ---------- Export ---------- */
+
+  handleSafe('export:vehicle', (vehicleId) => vehicleExport.exportVehicle(getMainWindow(), getDb(), vehicleId));
+
 }
 
 module.exports = { registerIpc, isSafeExternalUrl };

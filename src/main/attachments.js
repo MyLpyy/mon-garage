@@ -263,5 +263,6 @@ module.exports = {
     listForLogs,
     openAttachment,
     listForVehicle,
+    absolutePath,
     removeDocument
 };

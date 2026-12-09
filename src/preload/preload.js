@@ -60,5 +60,8 @@ contextBridge.exposeInMainWorld('api', {
     list: (vehicleId) => call('documents:list', vehicleId),
     add: (vehicleId) => call('documents:add', vehicleId),
     remove: (id) => call('documents:remove', id)
+  },
+  exporter: {
+    vehicle: (vehicleId) => call('export:vehicle', vehicleId)
   }
 });

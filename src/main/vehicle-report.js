@@ -234,7 +234,7 @@ function toCsv(entrees) {
                 e.description,
                 e.pieces_utilisees,
                 round2(e.cout).toFixed(2).replace('.', ','),
-                e.realise_par === 'atelier' ? 'Atelier' : 'Moi',
+                e.realise_par === 'atelier' ? 'Atelier' : 'Propriétaire',
                 e.suivi ? 'Oui' : 'Non',
                 e.notes,
                 e.fichiers.join(' | ')

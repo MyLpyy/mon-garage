@@ -7,7 +7,7 @@
         "start": "electron .",
         "dev": "electron . --dev",
         "test": "jest",
-        "test:db": "node tests/db-smoke.js && node tests/specs-smoke.js && node tests/logs-smoke.js && node tests/plans-smoke.js && node tests/goals-smoke.js && node tests/dashboard-smoke.js && node tests/documents-smoke.js && node tests/vehicle-report-smoke.js"
+        "test:db": "node tests/db-smoke.js && node tests/specs-smoke.js && node tests/logs-smoke.js && node tests/plans-smoke.js && node tests/goals-smoke.js && node tests/dashboard-smoke.js && node tests/documents-smoke.js && node tests/vehicle-report-smoke.js && node tests/report-html-smoke.js"
     },
     "engines": {
         "node": ">=22.12.0"
