@@ -8,7 +8,7 @@ Application de bureau Windows, locale et hors-ligne, pour suivre l'entretien de 
 - Fiche véhicule à onglets : Résumé, Historique (filtrable), Suivi d'entretien, Objectifs et pièces, Documents.
 - Alertes d'échéances et tableau de bord.
 - Modèles d'entretien préremplis moto et voiture, modifiables.
-- Extras : graphiques de coûts, export CSV/PDF, export/import JSON (base + pièces jointes).
+- Extras : graphiques de coûts, export par véhicule (CSV, PDF et fichiers), sauvegarde et restauration complètes (dossier : base SQLite, photos et pièces jointes).
 
 Hors périmètre V1 : mobile, synchronisation, comptes, immatriculation, VIN.
 

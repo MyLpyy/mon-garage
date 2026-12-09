@@ -1,6 +1,6 @@
 {
     "name": "mon-garage",
-    "version": "0.1.0",
+    "version": "0.9.0",
     "description": "Application de bureau Windows de suivi d'entretien de motos et de voitures",
     "main": "src/main/main.js",
     "scripts": {
