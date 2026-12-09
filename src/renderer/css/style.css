@@ -1475,3 +1475,37 @@ select option {
 .badge-suivi {
   background: var(--accent);
 }
+
+/* Documents du véhicule */
+.documents-liste {
+  margin-top: 0.9rem;
+}
+
+.fichier img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+}
+
+.fichier .piece-icone {
+  width: 44px;
+  height: 44px;
+}
+
+.fichier .etiquette {
+  white-space: nowrap;
+}
+
+.documents-groupes {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 0.9rem;
+}
+
+.documents-groupe-titre {
+  margin: 0;
+  font-weight: 600;
+}

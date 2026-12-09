@@ -55,5 +55,10 @@ contextBridge.exposeInMainWorld('api', {
     stage: () => call('attachments:stage'),
     discard: (tokens) => call('attachments:discard', tokens),
     open: (id) => call('attachments:open', id)
+  },
+  documents: {
+    list: (vehicleId) => call('documents:list', vehicleId),
+    add: (vehicleId) => call('documents:add', vehicleId),
+    remove: (id) => call('documents:remove', id)
   }
 });

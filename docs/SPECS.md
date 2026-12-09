@@ -92,6 +92,12 @@ contextIsolation true, nodeIntegration false, preload.js exposant une API IPC mi
 - Pour déclarer un entretien ancien, on utilise « Marquer comme fait » avec une date passée.
 - Le bouton « + Ajouter » de la fiche propose deux choix : « Suivi d'entretien » (ouvre l'onglet pour marquer une tâche comme faite) et « Tâche spéciale » (formulaire d'entretien libre, non rattaché). Les entrées rattachées portent le repère « Suivi » dans l'historique.
 
+## 7 quinquies. Documents du véhicule
+- L'onglet Documents contient deux sections : « Documents du véhicule » (fichiers rattachés au véhicule, sans entretien : factures, manuel, photos) et « Pièces des entretiens » (liste en lecture seule des pièces jointes des entrées d'historique, avec la date et le type de l'entrée).
+- Formats et limites : jpg, png, webp, pdf ; 50 Mo par fichier ; 20 fichiers par ajout ; 100 documents par véhicule.
+- Un document se supprime depuis l'onglet. Une pièce d'entretien se supprime depuis son entrée d'historique.
+- Supprimer un véhicule supprime ses documents et leurs fichiers.
+
 ## 8. Design
 Thème « Télémétrie », inspiré d'un tableau de bord de moto de course (rouge, noir, blanc Ducati) :
 - Fond noir mat `#0a0a0a`, surfaces `#141414`, contours `#262626`, texte clair, pas d'effet de verre.

@@ -270,6 +270,29 @@ function registerIpc(getMainWindow, getDb) {
   });
 
   handleSafe('attachments:open', (id) => attachments.openAttachment(getDb(), id));
+
+  /* ---------- Documents du véhicule ---------- */
+
+  handleSafe('documents:list', (vehicleId) => attachments.listForVehicle(getDb(), vehicleId));
+
+  handleSafe('documents:add', async (vehicleId) => {
+    const db = getDb();
+    if (!Number.isInteger(vehicleId) || vehicleId < 1) throw new Error('Véhicule invalide');
+    if (!dbApi.getVehicle(db, vehicleId)) throw new Error('Véhicule introuvable');
+    const staged = await attachments.stageFiles(getMainWindow());
+    if (staged.canceled) return { canceled: true, ajoutes: 0, errors: [] };
+    const tokens = staged.files.map((file) => file.token);
+    try {
+      attachments.commitStaged(db, vehicleId, null, tokens);
+    } catch (err) {
+      attachments.discardStaged(tokens);
+      throw err;
+    }
+    return { canceled: false, ajoutes: tokens.length, errors: staged.errors };
+  });
+
+  handleSafe('documents:remove', (id) => attachments.removeDocument(getDb(), id));
+  
 }
 
 module.exports = { registerIpc, isSafeExternalUrl };

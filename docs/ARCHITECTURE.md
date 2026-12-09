@@ -59,6 +59,9 @@ Electron, HTML/CSS/JS vanilla, SQLite via better-sqlite3, electron-builder (NSIS
 | `parts:create`, `parts:update`, `parts:remove` | Gestion des pièces | Données validées côté main, lien http/https uniquement |
 | `parts:add-to-history` | Crée une entrée d'historique et lie la pièce (transaction) | Données validées, pièces jointes via jetons |
 | `dashboard:get` | Alertes en retard, totaux, coûts par mois et par type, avec filtre véhicule facultatif | Appelant de confiance, id validé |
+| `documents:list` | Documents du véhicule et pièces des entretiens, avec miniatures | Appelant de confiance, id validé |
+| `documents:add` | Dialogue natif et ajout de documents rattachés au véhicule | Véhicule existant, extension, taille, contenu réel, limite de 100 |
+| `documents:remove` | Supprime un document du véhicule (jamais une pièce d'entretien) | Id validé, `log_id` vide exigé |
 
 Autres protections : navigation interne bloquée (`will-navigate`), ouverture de fenêtres refusée (sauf lien http/https envoyé au navigateur), webviews interdites, permissions Chromium refusées, `sandbox: true`.
 
@@ -122,6 +125,12 @@ Tables : vehicles, maintenance_logs, maintenance_plans, goals, parts, attachment
 - `plans.dernieresEntrees` retient, pour chaque tâche, l'entrée rattachée la plus récente (date puis identifiant). `listPlansWithDue` et `summariesByVehicle` en tirent `derniere_date`, `dernier_km` et `dernier_log_id`. Aucune entrée rattachée donne le statut `inconnu`.
 - Les colonnes `maintenance_plans.derniere_date` et `dernier_km` ne sont plus lues ni écrites.
 - Interface : `fiche.js` ouvre un petit dialogue à deux choix depuis « + Ajouter » ; `plan-form.js` ne contient plus que le nom de la tâche et ses intervalles.
+
+## Documents (état étape 9)
+- `src/main/documents.js` : requêtes sans Electron (testé par `tests/documents-smoke.js`). Un document est une ligne de `attachments` dont `log_id` est vide.
+- Aucune migration : les fichiers restent dans `userData/attachments/<id du véhicule>/`.
+- `commitStaged` accepte `logId = null` (limite de 100 documents par véhicule). L'ouverture d'un document réutilise `attachments:open`.
+- Interface : `src/renderer/js/documents.js` construit l'onglet (documents du véhicule, pièces des entretiens regroupées par entrée) ; `fiche.js` ne fait que l'appeler.
 
 ## Fichiers joints
 Copie dans `userData/attachments/<vehicle_id>/`, noms nettoyés, extensions jpg/png/webp/pdf, 50 Mo max.

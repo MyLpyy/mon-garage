@@ -9,9 +9,10 @@
         { id: 'resume', label: 'Résumé' },
         { id: 'historique', label: 'Historique' },
         { id: 'entretien', label: 'Suivi d\'entretien' },
-        { id: 'objectifs', label: 'Objectifs et pièces' }
+        { id: 'objectifs', label: 'Objectifs et pièces' },
+        { id: 'documents', label: 'Documents' }
     ];
-    const ONGLETS_A_VENIR = ['Documents'];
+    const ONGLETS_A_VENIR = [];
 
     let schema = null;
     let vehicle = null;
@@ -101,6 +102,7 @@
         if (onglet === 'resume') await renderResume(contenu);
         else if (onglet === 'entretien') await renderPlans(contenu);
         else if (onglet === 'objectifs') await renderObjectifs(contenu);
+        else if (onglet === 'documents') await MG.renderDocuments(contenu, vehicle, setMessage);
         else await renderHistorique(contenu);
     }
 
@@ -516,7 +518,7 @@
             aSaisir
                 ? h('p', {
                     class: 'aide',
-                    text: "Pour activer le suivi d'une tâche, renseigne son dernier entretien (Modifier) ou utilise « Marquer comme fait »."
+                    text: "Pour activer le suivi d'une tâche, utilise « Marquer comme fait » (avec une date passée pour un entretien déjà réalisé)."
                 })
                 : null,
             h(
