@@ -62,4 +62,4 @@ assert.equal(documents.countDocuments(db, v2), 1);
 assert.throws(() => documents.countDocuments(db, 'x'));
 assert.throws(() => documents.getDocumentRow(db, 0));
 
-console.log('documents-smoke : OK');
+console.log('OK : tests de documents passent');

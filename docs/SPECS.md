@@ -98,6 +98,14 @@ contextIsolation true, nodeIntegration false, preload.js exposant une API IPC mi
 - Un document se supprime depuis l'onglet. Une pièce d'entretien se supprime depuis son entrée d'historique.
 - Supprimer un véhicule supprime ses documents et leurs fichiers.
 
+## 7 sexies. Export par véhicule (dossier de revente)
+- Un bouton « Exporter » sur la fiche crée, dans un dossier choisi, un sous-dossier « Marque Modèle - export AAAA-MM-JJ ».
+- Contenu : `historique.csv` (tout l'historique, sans filtre), `rapport.pdf`, `pieces-jointes/` (fichiers des entretiens, nommés date_type_nom) et `documents/`.
+- Le rapport contient : la fiche (caractéristiques, kilométrage, notes du véhicule), l'historique complet avec son coût total, les accessoires et pièces montés, les prochaines échéances et la liste des documents.
+- Exclus : objectifs non montés, pièces non montées (y compris « reçues »), budgets, liens et boutiques des pièces.
+- Le CSV utilise « ; » comme séparateur et la virgule décimale, et neutralise les cellules commençant par =, +, - ou @.
+- L'export est une archive : il n'est pas réimportable. La restauration passe par la sauvegarde globale.
+
 ## 8. Design
 Thème « Télémétrie », inspiré d'un tableau de bord de moto de course (rouge, noir, blanc Ducati) :
 - Fond noir mat `#0a0a0a`, surfaces `#141414`, contours `#262626`, texte clair, pas d'effet de verre.

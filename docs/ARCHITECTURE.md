@@ -132,6 +132,10 @@ Tables : vehicles, maintenance_logs, maintenance_plans, goals, parts, attachment
 - `commitStaged` accepte `logId = null` (limite de 100 documents par véhicule). L'ouverture d'un document réutilise `attachments:open`.
 - Interface : `src/renderer/js/documents.js` construit l'onglet (documents du véhicule, pièces des entretiens regroupées par entrée) ; `fiche.js` ne fait que l'appeler.
 
+## Export par véhicule (état étape 9b)
+- `src/main/vehicle-report.js` : construit le rapport (fiche, historique, accessoires montés, échéances, plan de copie des fichiers) et le CSV. Sans dépendance à Electron (testé par `tests/vehicle-report-smoke.js`).
+- Les noms de fichiers exportés sont nettoyés (caractères interdits sous Windows, noms réservés, doublons) ; les fichiers sources sont désignés par leur chemin relatif en base, jamais fourni par le renderer.
+
 ## Fichiers joints
 Copie dans `userData/attachments/<vehicle_id>/`, noms nettoyés, extensions jpg/png/webp/pdf, 50 Mo max.
 
