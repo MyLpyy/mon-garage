@@ -1,34 +1,65 @@
 {
-    "name": "mon-garage",
-    "version": "0.10.0",
-    "description": "Application de bureau Windows de suivi d'entretien de motos et de voitures",
-    "main": "src/main/main.js",
-    "scripts": {
-        "start": "electron .",
-        "dev": "electron . --dev",
-        "test": "jest",
-        "test:db": "node tests/db-smoke.js && node tests/specs-smoke.js && node tests/logs-smoke.js && node tests/plans-smoke.js && node tests/goals-smoke.js && node tests/dashboard-smoke.js && node tests/documents-smoke.js && node tests/vehicle-report-smoke.js && node tests/report-html-smoke.js && node tests/backup-smoke.js",
-        "format": "prettier --write \"src/**/*.{js,css}\" \"tests/**/*.js\"",
-        "format:check": "prettier --check \"src/**/*.{js,css}\" \"tests/**/*.js\""
+  "name": "mon-garage",
+  "version": "1.0.0",
+  "description": "Application de bureau Windows de suivi d'entretien de motos et de voitures",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "test": "jest",
+    "test:db": "node tests/db-smoke.js && node tests/specs-smoke.js && node tests/logs-smoke.js && node tests/plans-smoke.js && node tests/goals-smoke.js && node tests/dashboard-smoke.js && node tests/documents-smoke.js && node tests/vehicle-report-smoke.js && node tests/report-html-smoke.js && node tests/backup-smoke.js",
+    "format": "prettier --write \"src/**/*.{js,css}\" \"tests/**/*.js\"",
+    "format:check": "prettier --check \"src/**/*.{js,css}\" \"tests/**/*.js\"",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "build": {
+    "appId": "com.mylpyy.mongarage",
+    "productName": "Mon garage",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
     },
-    "engines": {
-        "node": ">=22.12.0"
+    "files": [
+      "src/**/*",
+      "migrations/**/*",
+      "package.json",
+      "!node_modules/better-sqlite3/{deps,src,build}/**",
+      "!node_modules/better-sqlite3/prebuilds/{darwin-arm64,darwin-x64,linux-arm64,linux-x64,linuxmusl-arm64,linuxmusl-x64,win32-arm64}.node"
+    ],
+    "asarUnpack": [
+      "node_modules/better-sqlite3/**"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
     },
-    "jest": {
-        "testEnvironment": "node",
-        "testMatch": [
-            "**/tests/**/*.test.js"
-        ]
-    },
-    "author": "Mylpyy",
-    "license": "MIT",
-    "private": true,
-    "devDependencies": {
-        "electron": "^45.6.1",
-        "jest": "^30.5.2",
-        "prettier": "3.10.2"
-    },
-    "dependencies": {
-        "better-sqlite3": "^13.2.0"
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
+      "guid": "a1cb6e2e-7ad3-4c7a-ac48-a6f17052c862"
     }
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": [
+      "**/tests/**/*.test.js"
+    ]
+  },
+  "author": "Mylpyy",
+  "license": "MIT",
+  "private": true,
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "26.18.0",
+    "jest": "^30.5.2",
+    "prettier": "3.10.2"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0"
+  }
 }

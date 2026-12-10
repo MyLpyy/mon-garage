@@ -124,7 +124,15 @@ Thème « Télémétrie », inspiré d'un tableau de bord de moto de course (rou
 - Thème clair : reporté après la V1 si le temps le permet.
 
 ## 9. Qualité
-Jest pour le calcul des échéances, scripts de test Node (npm run test:db) pour la base et la logique métier, tests manuels guidés pour l'interface. Les tests restent dans le dépôt mais ne sont pas inclus dans l'installateur. Le build de l'installateur est défini à l'étape 11.
+Jest pour le calcul des échéances, scripts de test Node (npm run test:db) pour la base et la logique métier, tests manuels guidés pour l'interface. Les tests restent dans le dépôt mais ne sont pas inclus dans l'installateur.
+L'installateur est construit en local avec electron-builder.
+
+## 9 bis. Installateur et mises à jour
+- Installateur NSIS assisté, pour l'utilisateur courant (sans droits administrateur), avec choix du dossier d'installation. Il n'est pas signé : Windows peut afficher un avertissement au premier lancement.
+- Les tests, la documentation et les outils de développement ne sont pas embarqués.
+- Mise à jour manuelle : on lance l'installateur de la nouvelle version, qui remplace l'ancienne. Les données restent dans `%APPDATA%\mon-garage` ; la base d'une ancienne version est migrée au démarrage.
+- La désinstallation ne supprime pas les données.
+- Ne jamais changer : le champ `name` de `package.json` (dossier de données), l'`appId` et le GUID de l'installateur (reconnaissance des mises à jour).
 
 ## 10. Plan V1
 | Étape | Contenu |

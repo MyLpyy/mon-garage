@@ -28,7 +28,8 @@ Flux des appels :
     ├── README.md, package.json, .gitignore, .prettierrc, LICENSE
 
 ## Stack
-Electron, HTML/CSS/JS vanilla, SQLite via better-sqlite3, Jest (logique), Prettier (formatage), electron-builder (NSIS, étape 11). Les versions sont vérifiées au moment de chaque installation.
+Electron, HTML/CSS/JS vanilla, SQLite via better-sqlite3, Jest (logique), Prettier (formatage), electron-builder (NSIS). 
+Les versions sont vérifiées au moment de chaque installation.
 
 ## Sécurité Electron
 - `contextIsolation: true`, `nodeIntegration: false`.
@@ -89,7 +90,8 @@ Tables : vehicles, maintenance_logs, maintenance_plans, goals, parts, attachment
 - `src/main/db.js` ne dépend pas d'Electron : il s'utilise aussi en Node pur (tests, base en mémoire).
 - Migrations : fichiers `NNN_nom.sql` lus par ordre croissant, appliqués dans une transaction. La version courante est stockée dans `PRAGMA user_version`. Une base plus récente que l'application est refusée.
 - Clés étrangères activées. Supprimer un véhicule supprime en cascade ses entretiens, plans, objectifs, pièces et pièces jointes (hors fichiers sur disque, traités à l'étape 5).
-- better-sqlite3 13 utilise N-API avec binaires précompilés : pas de rebuild Electron. À l'étape 11, le fichier natif `.node` devra être exclu de l'archive asar (`asarUnpack`).
+- better-sqlite3 13 utilise N-API avec binaires précompilés : pas de rebuild Electron.
+- Le fichier natif .node est exclu de l'archive asar (asarUnpack).
 - Le nom du dossier de données découle du `name` de `package.json`. Il ne doit pas changer, sinon les données ne seront plus retrouvées.
 
 ## Page Garage (état étape 4)
@@ -173,3 +175,12 @@ Fonction pure (sans accès base ni horloge implicite), testée avec Jest.
 - Pas de synchronisation en V1 : données 100 % locales.
 - Pas de page de réglages ni de réinitialisation des données en V1.
 - Les tests restent dans le dépôt mais ne sont pas embarqués dans l'installateur.
+
+## Installateur (étape 11)
+- Configuration : clé `build` de `package.json` (electron-builder, cible NSIS). Sortie dans `dist/`, ignoré par Git.
+- `files` limite le contenu à `src/`, `migrations/` et `package.json` : `tests/`, `docs/` et les outils de développement ne sont pas embarqués. Les sources C++ de better-sqlite3 et ses binaires d'autres systèmes en sont aussi exclus.
+- `asarUnpack` sort better-sqlite3 de l'archive : le fichier natif ne peut pas se charger depuis un asar.
+- `productName` est dans `build` seulement : le dossier de données reste dérivé de `name`.
+- `appId` (`com.mylpyy.mongarage`) et `nsis.guid` sont fixes : ils identifient l'application pour les mises à jour.
+- `deleteAppDataOnUninstall: false` : la désinstallation garde les données.
+- Icône : `build/icon.png`.
