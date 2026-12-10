@@ -53,6 +53,11 @@
     return h('div', {}, h('p', { class: 'etiquette', text: label }), h('p', { class: 'donnee-valeur', text: value }));
   }
 
+  function openFromCard(event, vehicle) {
+    if (event.target.closest('button')) return;
+    MG.fiche.open(vehicle.id);
+  }
+
   function vehicleCard(vehicle) {
     const nom = `${vehicle.marque} ${vehicle.modele}`;
     const suivi = vehicle.suivi || { statut: 'inconnu', prochain: null };
@@ -81,7 +86,7 @@
 
     return h(
       'article',
-      { class: 'carte' },
+      { class: 'carte', onclick: (event) => openFromCard(event, vehicle) },
       h(
         'div',
         { class: 'carte-interne' },

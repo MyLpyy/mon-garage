@@ -1530,3 +1530,8 @@ select option {
 .sauvegarde-bloc p {
   margin: 0;
 }
+
+/* Carte véhicule cliquable */
+.carte {
+  cursor: pointer;
+}

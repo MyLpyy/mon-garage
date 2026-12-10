@@ -117,6 +117,8 @@ async function stageFiles(parentWindow) {
             errors.push(`${nom} : ${err.message}`);
         }
     }
+    const ignores = result.filePaths.length - MAX_FILES_PER_LOG;
+    if (ignores > 0) errors.push(`${ignores} fichier(s) ignoré(s) : ${MAX_FILES_PER_LOG} maximum par ajout`);
     return { canceled: false, files, errors };
 }
 
