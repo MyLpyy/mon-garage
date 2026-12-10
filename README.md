@@ -2,7 +2,7 @@
 
 Application de bureau Windows pour suivre l'entretien de tes motos et voitures : historique, suivi d'entretien, objectifs et pièces, documents. Fonctionne hors-ligne, tes données restent sur ton PC.
 
-> Statut : V1 en finalisation. Toutes les fonctionnalités sont disponibles ; il reste l'installateur Windows.
+> Statut : V1.0. Toutes les fonctionnalités sont disponibles.
 
 ![Garage](docs/images/garage.png)
 
@@ -23,13 +23,18 @@ Application de bureau Windows pour suivre l'entretien de tes motos et voitures :
 ![Tableau de bord](docs/images/tableau-de-bord.png)
 
 ## Technologies
-Electron, HTML/CSS/JS, SQLite (better-sqlite3), Jest, Prettier.
+Electron, HTML/CSS/JS, SQLite (better-sqlite3), Jest, Prettier, electron-builder.
 
 ## Prérequis
 - Node.js 22.12 ou plus (LTS recommandée)
 - Git
 
-## Installation et lancement
+## Installation
+Télécharge `Mon garage Setup <version>.exe` depuis la page [Releases](https://github.com/MyLpyy/mon-garage/releases) et lance-le. L'installateur n'est pas signé : si Windows affiche « Windows a protégé votre ordinateur », clique sur « Informations complémentaires », puis « Exécuter quand même ».
+
+Pour mettre à jour, lance l'installateur de la nouvelle version : il remplace l'ancienne, tes données sont conservées. Désinstaller l'application ne supprime pas non plus tes données.
+
+## Développement
 
     git clone https://github.com/Mylpyy/mon-garage.git
     cd mon-garage
@@ -58,6 +63,12 @@ Couche base de données et logique métier (Node, bases en mémoire ou temporair
     npm run test:db
 
 Les tests restent dans le dépôt mais ne sont pas inclus dans l'application distribuée.
+
+## Construire l'installateur
+
+    npm run dist
+
+L'installateur est créé dans `dist/` (non versionné). `npm run pack` construit seulement le dossier de l'application, pour un essai rapide.
 
 ## Formatage
 Le code est formaté par Prettier :
