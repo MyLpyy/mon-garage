@@ -12,7 +12,13 @@ const moto = createVehicle(db, {
   annee: 2007,
   km_actuel: 12000
 });
-const voiture = createVehicle(db, { type: 'voiture', marque: 'Renault', modele: 'Clio', annee: 2015, km_actuel: 90000 });
+const voiture = createVehicle(db, {
+  type: 'voiture',
+  marque: 'Renault',
+  modele: 'Clio',
+  annee: 2015,
+  km_actuel: 90000
+});
 
 const base1 = {
   date: '2026-03-10',

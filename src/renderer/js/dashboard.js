@@ -1,13 +1,12 @@
 'use strict';
 
 (function () {
-  const { h, formatEuro, formatNombre } = MG;
+  const { h, formatEuro, formatNombre, pluriel, marquerMenu } = MG;
   const SVG_NS = 'http://www.w3.org/2000/svg';
   let filtre = null;
 
   const vue = () => document.getElementById('vue-dashboard');
   const vueGarage = () => document.getElementById('vue-garage');
-  const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
   function svg(tag, attrs, ...children) {
     const element = document.createElementNS(SVG_NS, tag);
@@ -20,15 +19,6 @@
       if (child) element.append(child);
     }
     return element;
-  }
-
-  function marquerMenu(actif) {
-    for (const [id, nom] of [['nav-garage', 'garage'], ['nav-dashboard', 'dashboard'], ['nav-sauvegarde', 'sauvegarde']]) {
-      const bouton = document.getElementById(id);
-      bouton.classList.toggle('actif', nom === actif);
-      if (nom === actif) bouton.setAttribute('aria-current', 'page');
-      else bouton.removeAttribute('aria-current');
-    }
   }
 
   /* ---------- Alertes ---------- */
@@ -91,7 +81,11 @@
     zone.hidden = false;
     zone.replaceChildren(
       bandeauAlertes(alertes, 2),
-      tuile('Coût sur 12 mois', formatEuro(totaux.cout_12_mois), `${pluriel(totaux.nb_entretiens, 'entretien')} au total`),
+      tuile(
+        'Coût sur 12 mois',
+        formatEuro(totaux.cout_12_mois),
+        `${pluriel(totaux.nb_entretiens, 'entretien')} au total`
+      ),
       h('button', {
         type: 'button',
         class: 'btn btn-contour',
@@ -108,7 +102,12 @@
       'article',
       { class: 'stat' },
       h('p', { class: 'etiquette', text: label }),
-      h('p', { class: 'stat-valeur' }, h('span', { class: 'petit', text: valeur }), detail ? h('small', { text: detail }) : null)
+      h(
+        'p',
+        { class: 'stat-valeur' },
+        h('span', { class: 'petit', text: valeur }),
+        detail ? h('small', { text: detail }) : null
+      )
     );
   }
 
@@ -143,25 +142,31 @@
           svg('title', { text: `${long} : ${formatEuro(m.total)} (${pluriel(m.nb, 'entretien')})` }),
           hauteur > 0
             ? svg('rect', {
-              class: i === parMois.length - 1 ? 'graph-barre courant' : 'graph-barre',
-              x,
-              y: BASE - hauteur,
-              width: LARGEUR_BARRE,
-              height: hauteur
-            })
+                class: i === parMois.length - 1 ? 'graph-barre courant' : 'graph-barre',
+                x,
+                y: BASE - hauteur,
+                width: LARGEUR_BARRE,
+                height: hauteur
+              })
             : null,
           m.total > 0
             ? svg('text', {
-              class: 'graph-valeur',
-              x: centre,
-              y: BASE - hauteur - 6,
-              'text-anchor': 'middle',
-              text: formatNombre(Math.round(m.total))
-            })
+                class: 'graph-valeur',
+                x: centre,
+                y: BASE - hauteur - 6,
+                'text-anchor': 'middle',
+                text: formatNombre(Math.round(m.total))
+              })
             : null,
           svg('text', { class: 'graph-texte', x: centre, y: BASE + 16, 'text-anchor': 'middle', text: court }),
           i === 0 || m.mois.endsWith('-01')
-            ? svg('text', { class: 'graph-texte', x: centre, y: BASE + 30, 'text-anchor': 'middle', text: m.mois.slice(0, 4) })
+            ? svg('text', {
+                class: 'graph-texte',
+                x: centre,
+                y: BASE + 30,
+                'text-anchor': 'middle',
+                text: m.mois.slice(0, 4)
+              })
             : null
         )
       );
@@ -254,7 +259,11 @@
     );
 
     if (data.vehicules.length === 0) {
-      vue().replaceChildren(entete, messageEl, h('p', { class: 'vide', text: 'Ajoute un véhicule pour voir ton tableau de bord.' }));
+      vue().replaceChildren(
+        entete,
+        messageEl,
+        h('p', { class: 'vide', text: 'Ajoute un véhicule pour voir ton tableau de bord.' })
+      );
       return;
     }
 

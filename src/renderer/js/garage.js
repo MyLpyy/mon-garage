@@ -1,9 +1,7 @@
 'use strict';
 
 (function () {
-  const { h, formatKm, formatDate } = MG;
-  const TYPE_LABEL = { moto: 'Moto', voiture: 'Voiture' };
-  const TYPE_ICON = { moto: '🏍️', voiture: '🚗' };
+  const { h, formatKm, formatDate, TYPE_LABEL, TYPE_ICON } = MG;
   const NB_CRANS = 12;
   let schema = null;
 
@@ -13,44 +11,13 @@
     box.hidden = !text;
   }
 
-  function confirmDialog({ titre, message, action }) {
-    return new Promise((resolve) => {
-      const dialog = document.getElementById('dialog-confirm');
-      let result = false;
-      const button = (text, cssClass, value) =>
-        h('button', {
-          type: 'button',
-          class: `btn ${cssClass}`,
-          text,
-          onclick: () => {
-            result = value;
-            dialog.close();
-          }
-        });
-
-      dialog.replaceChildren(
-        h(
-          'div',
-          { class: 'formulaire' },
-          h('h2', { text: titre }),
-          h('p', { text: message }),
-          h('div', { class: 'actions' }, button('Annuler', 'btn-secondaire', false), button(action, 'btn-danger', true))
-        )
-      );
-      dialog.addEventListener(
-        'close',
-        () => {
-          dialog.replaceChildren();
-          resolve(result);
-        },
-        { once: true }
-      );
-      dialog.showModal();
-    });
-  }
-
   function donnee(label, value) {
     return h('div', {}, h('p', { class: 'etiquette', text: label }), h('p', { class: 'donnee-valeur', text: value }));
+  }
+
+  function openFromCard(event, vehicle) {
+    if (event.target.closest('button')) return;
+    MG.fiche.open(vehicle.id);
   }
 
   function vehicleCard(vehicle) {
@@ -81,7 +48,7 @@
 
     return h(
       'article',
-      { class: 'carte' },
+      { class: 'carte', onclick: (event) => openFromCard(event, vehicle) },
       h(
         'div',
         { class: 'carte-interne' },
@@ -124,8 +91,18 @@
             text: 'Ouvrir',
             onclick: () => MG.fiche.open(vehicle.id)
           }),
-          h('button', { type: 'button', class: 'btn btn-contour btn-petit', text: 'Modifier', onclick: () => edit(vehicle) }),
-          h('button', { type: 'button', class: 'btn btn-discret btn-petit', text: 'Supprimer', onclick: () => remove(vehicle) })
+          h('button', {
+            type: 'button',
+            class: 'btn btn-contour btn-petit',
+            text: 'Modifier',
+            onclick: () => edit(vehicle)
+          }),
+          h('button', {
+            type: 'button',
+            class: 'btn btn-discret btn-petit',
+            text: 'Supprimer',
+            onclick: () => remove(vehicle)
+          })
         )
       )
     );
@@ -171,7 +148,7 @@
 
   async function remove(vehicle) {
     showMessage('');
-    const confirmed = await confirmDialog({
+    const confirmed = await MG.confirmDialog({
       titre: 'Supprimer ce véhicule ?',
       message: `« ${vehicle.marque} ${vehicle.modele} » sera supprimé avec son historique, ses entretiens prévus et ses objectifs. Cette action est définitive.`,
       action: 'Supprimer'
@@ -181,8 +158,6 @@
     if (!res.ok) showMessage(res.error);
     await refresh();
   }
-
-  MG.confirmDialog = confirmDialog;
 
   MG.garage = {
     refresh,

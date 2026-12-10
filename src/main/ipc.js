@@ -62,14 +62,20 @@ function registerIpc(getMainWindow, getDb) {
     avertissement: avertissement || null
   });
 
+  // Un échec sur les pièces jointes n'annule pas l'entrée : il revient sous forme d'avertissement.
+  const commitAttachments = (db, log, tokens) => {
+    try {
+      attachments.commitStaged(db, log.vehicle_id, log.id, tokens);
+      return null;
+    } catch (err) {
+      attachments.discardStaged(tokens);
+      return `Entretien enregistré, mais les pièces jointes ont échoué : ${err.message}`;
+    }
+  };
+
   ipcMain.handle('app:get-version', (event) => {
     if (!isTrusted(event)) throw new Error('Appelant non autorisé');
     return app.getVersion();
-  });
-
-  ipcMain.handle('db:get-status', (event) => {
-    if (!isTrusted(event)) throw new Error('Appelant non autorisé');
-    return dbApi.getDbStatus(getDb());
   });
 
   ipcMain.handle('shell:open-external', async (event, url) => {
@@ -149,35 +155,16 @@ function registerIpc(getMainWindow, getDb) {
 
   handleSafe('logs:create', (vehicleId, input) => {
     const db = getDb();
-    const tokens = tokensOf(input);
     const log = logsApi.createLog(db, vehicleId, input);
-    let avertissement = null;
-    try {
-      attachments.commitStaged(db, log.vehicle_id, log.id, tokens);
-    } catch (err) {
-      attachments.discardStaged(tokens);
-      avertissement = `Entretien enregistré, mais les pièces jointes ont échoué : ${err.message}`;
-    }
-    return withAttachments(db, log, avertissement);
+    return withAttachments(db, log, commitAttachments(db, log, tokensOf(input)));
   });
 
   handleSafe('logs:update', (logId, input) => {
     const db = getDb();
-    const tokens = tokensOf(input);
     const updated = logsApi.updateLog(db, logId, input);
     if (!updated) throw new Error('Entretien introuvable');
-
-    const toRemove = Array.isArray(input.remove_attachment_ids) ? input.remove_attachment_ids : [];
-    attachments.removeFromLog(db, updated.id, toRemove);
-
-    let avertissement = null;
-    try {
-      attachments.commitStaged(db, updated.vehicle_id, updated.id, tokens);
-    } catch (err) {
-      attachments.discardStaged(tokens);
-      avertissement = `Entretien enregistré, mais les pièces jointes ont échoué : ${err.message}`;
-    }
-    return withAttachments(db, updated, avertissement);
+    attachments.removeFromLog(db, updated.id, input.remove_attachment_ids);
+    return withAttachments(db, updated, commitAttachments(db, updated, tokensOf(input)));
   });
 
   handleSafe('logs:remove', (logId) => {
@@ -204,16 +191,9 @@ function registerIpc(getMainWindow, getDb) {
 
   handleSafe('plans:mark-done', (planId, input) => {
     const db = getDb();
-    const tokens = tokensOf(input);
     const result = plansApi.markDone(db, planId, input);
     if (!result) throw new Error('Entretien prévu introuvable');
-    let avertissement = null;
-    try {
-      attachments.commitStaged(db, result.log.vehicle_id, result.log.id, tokens);
-    } catch (err) {
-      attachments.discardStaged(tokens);
-      avertissement = `Entretien enregistré, mais les pièces jointes ont échoué : ${err.message}`;
-    }
+    const avertissement = commitAttachments(db, result.log, tokensOf(input));
     return { ...withAttachments(db, result.log, avertissement), plan: result.plan };
   });
 
@@ -246,16 +226,9 @@ function registerIpc(getMainWindow, getDb) {
 
   handleSafe('parts:add-to-history', (partId, input) => {
     const db = getDb();
-    const tokens = tokensOf(input);
     const result = goalsApi.markPartInstalled(db, partId, input);
     if (!result) throw new Error('Pièce introuvable');
-    let avertissement = null;
-    try {
-      attachments.commitStaged(db, result.log.vehicle_id, result.log.id, tokens);
-    } catch (err) {
-      attachments.discardStaged(tokens);
-      avertissement = `Entretien enregistré, mais les pièces jointes ont échoué : ${err.message}`;
-    }
+    const avertissement = commitAttachments(db, result.log, tokensOf(input));
     return { ...withAttachments(db, result.log, avertissement), part: result.part };
   });
 
@@ -318,7 +291,6 @@ function registerIpc(getMainWindow, getDb) {
     if (win) win.webContents.reload();
     return true;
   });
-
 }
 
 module.exports = { registerIpc, isSafeExternalUrl };

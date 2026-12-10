@@ -1,26 +1,11 @@
 'use strict';
 
 (function () {
-  const { h } = MG;
+  const { h, pluriel, marquerMenu } = MG;
 
   const vue = () => document.getElementById('vue-sauvegarde');
   const vueGarage = () => document.getElementById('vue-garage');
-  const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
   let messageEl = null;
-
-  function marquerMenu(actif) {
-    const entrees = [
-      ['nav-garage', 'garage'],
-      ['nav-dashboard', 'dashboard'],
-      ['nav-sauvegarde', 'sauvegarde']
-    ];
-    for (const [id, nom] of entrees) {
-      const bouton = document.getElementById(id);
-      bouton.classList.toggle('actif', nom === actif);
-      if (nom === actif) bouton.setAttribute('aria-current', 'page');
-      else bouton.removeAttribute('aria-current');
-    }
-  }
 
   function setMessage(text) {
     if (!messageEl) return;
@@ -147,7 +132,10 @@
         }),
         boutonRestaurer
       ),
-      h('p', { class: 'aide', text: 'Les sauvegardes ne sont pas chiffrées : elles contiennent tes notes et tes documents en clair.' })
+      h('p', {
+        class: 'aide',
+        text: 'Les sauvegardes ne sont pas chiffrées : elles contiennent tes notes et tes documents en clair.'
+      })
     );
   }
 

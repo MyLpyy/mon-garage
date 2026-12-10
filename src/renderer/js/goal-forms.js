@@ -1,16 +1,7 @@
 'use strict';
 
 (function () {
-  const { h } = MG;
-
-  function field(label, control, extraClass) {
-    return h(
-      'label',
-      { class: `champ ${extraClass || ''}`.trim() },
-      h('span', { class: 'champ-label', text: label }),
-      control
-    );
-  }
+  const { h, field, numberOrNull } = MG;
 
   function selectFrom(options, value) {
     const select = h(
@@ -21,8 +12,6 @@
     select.value = String(value);
     return select;
   }
-
-  const numberOrNull = (input) => (Number.isNaN(input.valueAsNumber) ? null : input.valueAsNumber);
 
   function openForm({ titre, sousTitre, contenu, submitLabel, collect, save, focusElement }) {
     return new Promise((resolve) => {

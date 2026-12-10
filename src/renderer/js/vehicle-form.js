@@ -1,7 +1,7 @@
 'use strict';
 
 (function () {
-  const { h } = MG;
+  const { h, field } = MG;
   const TYPES = [
     { value: 'moto', label: 'Moto' },
     { value: 'voiture', label: 'Voiture' }
@@ -38,15 +38,6 @@
     if (def.kind === 'int') return Number.parseInt(raw, 10);
     if (def.kind === 'number') return Number.parseFloat(raw);
     return raw;
-  }
-
-  function field(labelText, control, extraClass) {
-    return h(
-      'label',
-      { class: `champ ${extraClass || ''}`.trim() },
-      h('span', { class: 'champ-label', text: labelText }),
-      control
-    );
   }
 
   MG.openVehicleForm = function openVehicleForm({ vehicle, schema }) {
@@ -86,9 +77,7 @@
         const values = editing && vehicle.type === type ? vehicle.specs : {};
         specControls = defs.map((def) => ({ def, input: buildControl(def, values[def.key]) }));
         specsBox.replaceChildren(
-          ...specControls.map(({ def, input }) =>
-            field(def.unit ? `${def.label} (${def.unit})` : def.label, input)
-          )
+          ...specControls.map(({ def, input }) => field(def.unit ? `${def.label} (${def.unit})` : def.label, input))
         );
       };
 

@@ -1,18 +1,7 @@
 'use strict';
 
 (function () {
-  const { h } = MG;
-
-  function field(label, control, extraClass) {
-    return h(
-      'label',
-      { class: `champ ${extraClass || ''}`.trim() },
-      h('span', { class: 'champ-label', text: label }),
-      control
-    );
-  }
-
-  const numberOrNull = (input) => (Number.isNaN(input.valueAsNumber) ? null : input.valueAsNumber);
+  const { h, field, numberOrNull } = MG;
 
   MG.openPlanForm = function openPlanForm({ vehicle, plan }) {
     return new Promise((resolve) => {
@@ -26,7 +15,12 @@
         erreur.hidden = false;
       };
 
-      const tache = h('input', { type: 'text', maxlength: 80, required: true, placeholder: 'Ex. Vidange et filtre à huile' });
+      const tache = h('input', {
+        type: 'text',
+        maxlength: 80,
+        required: true,
+        placeholder: 'Ex. Vidange et filtre à huile'
+      });
       const intervalleKm = h('input', { type: 'number', min: 1, max: 1000000, step: 1 });
       const intervalleMois = h('input', { type: 'number', min: 1, max: 600, step: 1 });
 
@@ -34,7 +28,11 @@
       intervalleKm.value = editing && plan.intervalle_km !== null ? plan.intervalle_km : '';
       intervalleMois.value = editing && plan.intervalle_mois !== null ? plan.intervalle_mois : '';
 
-      const submitButton = h('button', { type: 'submit', class: 'btn btn-primaire', text: editing ? 'Enregistrer' : 'Ajouter' });
+      const submitButton = h('button', {
+        type: 'submit',
+        class: 'btn btn-primaire',
+        text: editing ? 'Enregistrer' : 'Ajouter'
+      });
       const cancelButton = h('button', {
         type: 'button',
         class: 'btn btn-secondaire',
@@ -50,11 +48,16 @@
         erreur,
         field('Tâche', tache, 'pleine-largeur'),
         h('h3', { text: 'Intervalle (au moins un des deux)' }),
-        h('div', { class: 'grille-champs' }, field('Tous les (km)', intervalleKm), field('Tous les (mois)', intervalleMois)),
+        h(
+          'div',
+          { class: 'grille-champs' },
+          field('Tous les (km)', intervalleKm),
+          field('Tous les (mois)', intervalleMois)
+        ),
         h('p', { class: 'muted', text: "L'échéance arrive dès que l'un des deux intervalles est atteint." }),
         h('p', {
           class: 'muted',
-          text: 'Le dernier entretien est lu dans l\'historique : utilise « Marquer comme fait » pour l\'enregistrer.'
+          text: "Le dernier entretien est lu dans l'historique : utilise « Marquer comme fait » pour l'enregistrer."
         }),
         h('div', { class: 'actions' }, cancelButton, submitButton)
       );

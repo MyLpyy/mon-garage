@@ -27,11 +27,17 @@ vide.close();
 
 // Données de test
 const db = openDatabase(':memory:');
-const moto = createVehicle(db, { type: 'moto', marque: 'Ducati', modele: 'Monster 695', annee: 2007, km_actuel: 12500 });
+const moto = createVehicle(db, {
+  type: 'moto',
+  marque: 'Ducati',
+  modele: 'Monster 695',
+  annee: 2007,
+  km_actuel: 12500
+});
 const clio = createVehicle(db, { type: 'voiture', marque: 'Renault', modele: 'Clio 4', annee: 2015, km_actuel: 80000 });
 
 const entree = (vehicleId, date, km, type, cout) =>
-    logsApi.createLog(db, vehicleId, { date, km, type, cout, realise_par: 'moi' });
+  logsApi.createLog(db, vehicleId, { date, km, type, cout, realise_par: 'moi' });
 entree(moto.id, '2026-03-05', 12600, 'Vidange', 60);
 entree(moto.id, '2026-03-08', 12600, 'Pneus', 200);
 entree(moto.id, '2025-04-02', 9000, 'Vidange', 50);
@@ -45,8 +51,8 @@ plans.markDone(db, vidange.id, { date: '2025-01-10', km: 5000, cout: 0, realise_
 const graissage = plans.createPlan(db, moto.id, { tache: 'Graissage câbles', intervalle_km: 5000 });
 plans.markDone(db, graissage.id, { date: '2025-06-01', km: 8000, cout: 0, realise_par: 'moi' });
 assert.equal(
-    plans.listPlansWithDue(db, moto.id, JOUR).find((p) => p.tache === 'Graissage câbles').echeance.statut,
-    'bientot'
+  plans.listPlansWithDue(db, moto.id, JOUR).find((p) => p.tache === 'Graissage câbles').echeance.statut,
+  'bientot'
 );
 
 // Tous les véhicules
@@ -62,8 +68,14 @@ assert.equal(tout.par_mois[10].total, 150);
 assert.equal(tout.par_mois[11].total, 260);
 assert.equal(tout.par_mois[11].nb, 2);
 assert.deepEqual(
-    tout.par_type.map((t) => [t.type, t.total]),
-    [['Pneus', 200], ['Freins', 150], ['Vidange', 110], ['Chaîne', 100], ['Graissage câbles', 0]]
+  tout.par_type.map((t) => [t.type, t.total]),
+  [
+    ['Pneus', 200],
+    ['Freins', 150],
+    ['Vidange', 110],
+    ['Chaîne', 100],
+    ['Graissage câbles', 0]
+  ]
 );
 
 // Alertes : uniquement les retards
@@ -94,7 +106,7 @@ db.close();
 const autres = openDatabase(':memory:');
 const v = createVehicle(autres, { type: 'moto', marque: 'Honda', modele: 'CB500', annee: 2020, km_actuel: 1000 });
 const ajout = (type, cout) =>
-    logsApi.createLog(autres, v.id, { date: '2026-03-01', km: 1000, type, cout, realise_par: 'moi' });
+  logsApi.createLog(autres, v.id, { date: '2026-03-01', km: 1000, type, cout, realise_par: 'moi' });
 ajout('A', 0.1);
 ajout('B', 0.2);
 ['C', 'D', 'E', 'F', 'G', 'H'].forEach((t) => ajout(t, 10));

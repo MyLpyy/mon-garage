@@ -5,14 +5,14 @@ const { sanitizeSpecs, isValidPhotoPath } = require('../src/main/specs');
 const { openDatabase, createVehicle } = require('../src/main/db');
 
 // Nettoyage des caractéristiques
-assert.deepEqual(
-  sanitizeSpecs('moto', { cylindree: 821, transmission: 'chaine', inconnu: 'x', pas_chaine: '' }),
-  { cylindree: 821, transmission: 'chaine' }
-);
-assert.deepEqual(
-  sanitizeSpecs('voiture', { motorisation: 'hybride', type_huile: '  0W-20 ' }),
-  { motorisation: 'hybride', type_huile: '0W-20' }
-);
+assert.deepEqual(sanitizeSpecs('moto', { cylindree: 821, transmission: 'chaine', inconnu: 'x', pas_chaine: '' }), {
+  cylindree: 821,
+  transmission: 'chaine'
+});
+assert.deepEqual(sanitizeSpecs('voiture', { motorisation: 'hybride', type_huile: '  0W-20 ' }), {
+  motorisation: 'hybride',
+  type_huile: '0W-20'
+});
 assert.deepEqual(sanitizeSpecs('voiture', { cylindree: 600 }), {});
 assert.throws(() => sanitizeSpecs('moto', { transmission: 'laser' }));
 assert.throws(() => sanitizeSpecs('moto', { cylindree: -1 }));

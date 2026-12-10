@@ -6,7 +6,6 @@ const call = (channel, ...args) => ipcRenderer.invoke(channel, ...args);
 
 contextBridge.exposeInMainWorld('api', {
   getVersion: () => call('app:get-version'),
-  getDbStatus: () => call('db:get-status'),
   openExternal: (url) => {
     if (typeof url !== 'string') return Promise.resolve({ ok: false, error: 'URL invalide' });
     return call('shell:open-external', url);

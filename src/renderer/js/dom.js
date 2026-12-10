@@ -53,7 +53,6 @@ MG.formatEuro = function formatEuro(value) {
   return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(value || 0);
 };
 
-
 MG.formatNombre = function formatNombre(value) {
   return new Intl.NumberFormat('fr-FR').format(value);
 };
@@ -79,7 +78,6 @@ MG.decrireCritere = function decrireCritere(echeance) {
   if (echeance.critere === 'temps') return MG.resteJours(echeance.reste_jours);
   return '—';
 };
-
 
 MG.OBJECTIF_STATUTS = [
   { value: 'idee', label: 'Idée' },
@@ -113,3 +111,108 @@ MG.hoteDe = function hoteDe(url) {
     return url;
   }
 };
+
+(function () {
+  const { h } = MG;
+
+  // Champ de formulaire : libellé + contrôle.
+  MG.field = function field(label, control, extraClass) {
+    return h(
+      'label',
+      { class: `champ ${extraClass || ''}`.trim() },
+      h('span', { class: 'champ-label', text: label }),
+      control
+    );
+  };
+
+  MG.numberOrNull = (input) => (Number.isNaN(input.valueAsNumber) ? null : input.valueAsNumber);
+  MG.pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+  MG.TYPE_LABEL = { moto: 'Moto', voiture: 'Voiture' };
+  MG.TYPE_ICON = { moto: '🏍️', voiture: '🚗' };
+
+  // Met en évidence l'entrée active du menu latéral.
+  MG.marquerMenu = function marquerMenu(actif) {
+    const entrees = [
+      ['nav-garage', 'garage'],
+      ['nav-dashboard', 'dashboard'],
+      ['nav-sauvegarde', 'sauvegarde']
+    ];
+    for (const [id, nom] of entrees) {
+      const bouton = document.getElementById(id);
+      bouton.classList.toggle('actif', nom === actif);
+      if (nom === actif) bouton.setAttribute('aria-current', 'page');
+      else bouton.removeAttribute('aria-current');
+    }
+  };
+
+  // Fenêtre de confirmation : renvoie true si l'utilisateur confirme.
+  MG.confirmDialog = function confirmDialog({ titre, message, action }) {
+    return new Promise((resolve) => {
+      const dialog = document.getElementById('dialog-confirm');
+      let result = false;
+      const button = (text, cssClass, value) =>
+        h('button', {
+          type: 'button',
+          class: `btn ${cssClass}`,
+          text,
+          onclick: () => {
+            result = value;
+            dialog.close();
+          }
+        });
+
+      dialog.replaceChildren(
+        h(
+          'div',
+          { class: 'formulaire' },
+          h('h2', { text: titre }),
+          h('p', { text: message }),
+          h('div', { class: 'actions' }, button('Annuler', 'btn-secondaire', false), button(action, 'btn-danger', true))
+        )
+      );
+      dialog.addEventListener(
+        'close',
+        () => {
+          dialog.replaceChildren();
+          resolve(result);
+        },
+        { once: true }
+      );
+      dialog.showModal();
+    });
+  };
+
+  // Fenêtre d'information avec un bouton OK.
+  MG.afficherInfo = function afficherInfo(titre, paragraphes, avertissements) {
+    return new Promise((resolve) => {
+      const dialog = document.getElementById('dialog-confirm');
+      dialog.replaceChildren(
+        h(
+          'div',
+          { class: 'formulaire' },
+          h('h2', { text: titre }),
+          paragraphes.map((texte) => h('p', { class: 'notes-texte', text: texte })),
+          avertissements.length > 0
+            ? h(
+                'div',
+                {},
+                h('p', { text: "Certains fichiers n'ont pas pu être copiés :" }),
+                h(
+                  'ul',
+                  { class: 'export-avertissements' },
+                  avertissements.map((a) => h('li', { text: a }))
+                )
+              )
+            : null,
+          h(
+            'div',
+            { class: 'actions' },
+            h('button', { type: 'button', class: 'btn btn-primaire', text: 'OK', onclick: () => dialog.close() })
+          )
+        )
+      );
+      dialog.addEventListener('close', () => resolve(), { once: true });
+      dialog.showModal();
+    });
+  };
+})();

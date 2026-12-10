@@ -8,48 +8,52 @@ const TYPE_LABEL = { moto: 'Moto', voiture: 'Voiture' };
 const PHOTO_PATTERN = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 
 function esc(value) {
-    return String(value === undefined || value === null ? '' : value)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+  return String(value === undefined || value === null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 const vide = (texte) => `<p class="vide">${esc(texte)}</p>`;
 const section = (titre, contenu) => `<section><h2>${esc(titre)}</h2>${contenu}</section>`;
 
 function ficheHtml(vehicle) {
-    const lignes = [
-        ['Type', TYPE_LABEL[vehicle.type] || vehicle.type],
-        ['Année', vehicle.annee],
-        ['Kilométrage', `${nombre.format(vehicle.km_actuel)} km`],
-        ...vehicle.specs.map((s) => [s.label, s.value])
-    ];
-    const liste = `<dl class="specs">${lignes.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
-    const notes = vehicle.notes ? `<h3>Notes du propriétaire</h3><p class="notes">${esc(vehicle.notes)}</p>` : '';
-    return liste + notes;
+  const lignes = [
+    ['Type', TYPE_LABEL[vehicle.type] || vehicle.type],
+    ['Année', vehicle.annee],
+    ['Kilométrage', `${nombre.format(vehicle.km_actuel)} km`],
+    ...vehicle.specs.map((s) => [s.label, s.value])
+  ];
+  const liste = `<dl class="specs">${lignes.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+  const notes = vehicle.notes ? `<h3>Notes du propriétaire</h3><p class="notes">${esc(vehicle.notes)}</p>` : '';
+  return liste + notes;
 }
 
 function historiqueHtml(historique) {
-    if (historique.entrees.length === 0) return vide("Aucun entretien enregistré.");
-    const lignes = historique.entrees.map((e) => {
-        const details = [e.description, e.pieces_utilisees ? `Pièces : ${e.pieces_utilisees}` : '', e.notes ? `Notes : ${e.notes}` : '']
-            .filter(Boolean)
-            .map(esc)
-            .join('<br>');
-        const fichiers = e.fichiers.length
-            ? `<div class="petit">Fichiers : ${e.fichiers.map((f) => esc(f.split('/').pop())).join(', ')}</div>`
-            : '';
-        return `<tr>
+  if (historique.entrees.length === 0) return vide('Aucun entretien enregistré.');
+  const lignes = historique.entrees.map((e) => {
+    const details = [
+      e.description,
+      e.pieces_utilisees ? `Pièces : ${e.pieces_utilisees}` : '',
+      e.notes ? `Notes : ${e.notes}` : ''
+    ]
+      .filter(Boolean)
+      .map(esc)
+      .join('<br>');
+    const fichiers = e.fichiers.length
+      ? `<div class="petit">Fichiers : ${e.fichiers.map((f) => esc(f.split('/').pop())).join(', ')}</div>`
+      : '';
+    return `<tr>
 <td>${esc(dateFr(e.date))}</td>
 <td class="num">${esc(nombre.format(e.km))} km</td>
 <td><strong>${esc(e.type)}</strong>${e.suivi ? ' <span class="tag">Suivi</span>' : ''}${details ? `<div>${details}</div>` : ''}${fichiers}</td>
 <td>${e.realise_par === 'atelier' ? 'Atelier' : 'Propriétaire'}</td>
 <td class="num">${esc(euro(e.cout))}</td>
 </tr>`;
-    });
-    return `<table>
+  });
+  return `<table>
 <thead><tr><th>Date</th><th>Km</th><th>Entretien</th><th>Réalisé par</th><th>Coût</th></tr></thead>
 <tbody>${lignes.join('\n')}
 <tr class="total"><td colspan="4">${esc(String(historique.nb))} entrée(s) · coût total</td><td class="num">${esc(euro(historique.cout_total))}</td></tr>
@@ -57,37 +61,37 @@ function historiqueHtml(historique) {
 }
 
 function accessoiresHtml(accessoires) {
-    if (accessoires.length === 0) return vide('Aucun accessoire ou pièce montée enregistré.');
-    const items = accessoires.map((a) => {
-        const pieces = a.pieces
-            .map((p) => {
-                const infos = [
-                    p.reference ? `réf. ${p.reference}` : '',
-                    p.prix !== null && p.prix !== undefined ? euro(p.prix) : '',
-                    p.date_montage ? `monté le ${dateFr(p.date_montage)}` : ''
-                ]
-                    .filter(Boolean)
-                    .join(' · ');
-                return `<li>${esc(p.nom)}${infos ? ` <span class="petit">(${esc(infos)})</span>` : ''}</li>`;
-            })
-            .join('');
-        return `<li><strong>${esc(a.titre)}</strong>${pieces ? `<ul>${pieces}</ul>` : ''}</li>`;
-    });
-    return `<ul class="accessoires">${items.join('')}</ul>`;
+  if (accessoires.length === 0) return vide('Aucun accessoire ou pièce montée enregistré.');
+  const items = accessoires.map((a) => {
+    const pieces = a.pieces
+      .map((p) => {
+        const infos = [
+          p.reference ? `réf. ${p.reference}` : '',
+          p.prix !== null && p.prix !== undefined ? euro(p.prix) : '',
+          p.date_montage ? `monté le ${dateFr(p.date_montage)}` : ''
+        ]
+          .filter(Boolean)
+          .join(' · ');
+        return `<li>${esc(p.nom)}${infos ? ` <span class="petit">(${esc(infos)})</span>` : ''}</li>`;
+      })
+      .join('');
+    return `<li><strong>${esc(a.titre)}</strong>${pieces ? `<ul>${pieces}</ul>` : ''}</li>`;
+  });
+  return `<ul class="accessoires">${items.join('')}</ul>`;
 }
 
 function echeancesHtml(echeances) {
-    if (echeances.length === 0) return vide("Aucune échéance suivie pour l'instant.");
-    const lignes = echeances.map(
-        (e) =>
-            `<tr><td>${esc(e.tache)}</td><td class="st-${esc(e.statut)}"><strong>${esc(e.statut_label)}</strong></td><td>${esc(e.texte)}</td></tr>`
-    );
-    return `<table><thead><tr><th>Tâche</th><th>Statut</th><th>Échéance</th></tr></thead><tbody>${lignes.join('')}</tbody></table>`;
+  if (echeances.length === 0) return vide("Aucune échéance suivie pour l'instant.");
+  const lignes = echeances.map(
+    (e) =>
+      `<tr><td>${esc(e.tache)}</td><td class="st-${esc(e.statut)}"><strong>${esc(e.statut_label)}</strong></td><td>${esc(e.texte)}</td></tr>`
+  );
+  return `<table><thead><tr><th>Tâche</th><th>Statut</th><th>Échéance</th></tr></thead><tbody>${lignes.join('')}</tbody></table>`;
 }
 
 function documentsHtml(docs) {
-    if (docs.length === 0) return vide('Aucun document.');
-    return `<ul>${docs.map((d) => `<li>${esc(d.nom)} <span class="petit">(ajouté le ${esc(dateFr(d.date_ajout))})</span></li>`).join('')}</ul>`;
+  if (docs.length === 0) return vide('Aucun document.');
+  return `<ul>${docs.map((d) => `<li>${esc(d.nom)} <span class="petit">(ajouté le ${esc(dateFr(d.date_ajout))})</span></li>`).join('')}</ul>`;
 }
 
 const STYLE = `
@@ -123,12 +127,12 @@ footer { margin-top: 18pt; padding-top: 4pt; font-size: 8.5pt; color: #777; bord
 `;
 
 function buildReportHtml(report, photoDataUrl) {
-    const v = report.vehicle;
-    const photo =
-        typeof photoDataUrl === 'string' && PHOTO_PATTERN.test(photoDataUrl)
-            ? `<img class="photo" src="${photoDataUrl}" alt="">`
-            : '';
-    return `<!DOCTYPE html>
+  const v = report.vehicle;
+  const photo =
+    typeof photoDataUrl === 'string' && PHOTO_PATTERN.test(photoDataUrl)
+      ? `<img class="photo" src="${photoDataUrl}" alt="">`
+      : '';
+  return `<!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
 <title>${esc(`${v.marque} ${v.modele}`)}</title>

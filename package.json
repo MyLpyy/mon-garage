@@ -1,13 +1,15 @@
 {
     "name": "mon-garage",
-    "version": "0.9.0",
+    "version": "0.10.0",
     "description": "Application de bureau Windows de suivi d'entretien de motos et de voitures",
     "main": "src/main/main.js",
     "scripts": {
         "start": "electron .",
         "dev": "electron . --dev",
         "test": "jest",
-        "test:db": "node tests/db-smoke.js && node tests/specs-smoke.js && node tests/logs-smoke.js && node tests/plans-smoke.js && node tests/goals-smoke.js && node tests/dashboard-smoke.js && node tests/documents-smoke.js && node tests/vehicle-report-smoke.js && node tests/report-html-smoke.js && node tests/backup-smoke.js"
+        "test:db": "node tests/db-smoke.js && node tests/specs-smoke.js && node tests/logs-smoke.js && node tests/plans-smoke.js && node tests/goals-smoke.js && node tests/dashboard-smoke.js && node tests/documents-smoke.js && node tests/vehicle-report-smoke.js && node tests/report-html-smoke.js && node tests/backup-smoke.js",
+        "format": "prettier --write \"src/**/*.{js,css}\" \"tests/**/*.js\"",
+        "format:check": "prettier --check \"src/**/*.{js,css}\" \"tests/**/*.js\""
     },
     "engines": {
         "node": ">=22.12.0"
@@ -23,7 +25,8 @@
     "private": true,
     "devDependencies": {
         "electron": "^45.6.1",
-        "jest": "^30.5.2"
+        "jest": "^30.5.2",
+        "prettier": "3.10.2"
     },
     "dependencies": {
         "better-sqlite3": "^13.2.0"

@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, dialog, session, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, session, shell } = require('electron');
 const path = require('path');
 const { registerIpc, isSafeExternalUrl } = require('./ipc');
 const { openDatabase } = require('./db');
@@ -23,7 +23,8 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
-      webSecurity: true
+      webSecurity: true,
+      devTools: isDev
     }
   });
 
@@ -56,29 +57,40 @@ app.on('web-contents-created', (_event, contents) => {
   contents.on('will-attach-webview', (e) => e.preventDefault());
 });
 
-app.whenReady().then(() => {
-  session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => {
-    callback(false);
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (!mainWindow) return;
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.focus();
   });
 
-  try {
-    db = openDatabase(path.join(app.getPath('userData'), 'mon-garage.db'));
-  } catch (err) {
-    dialog.showErrorBox('Erreur de base de données', err.message);
-    app.quit();
-    return;
-  }
+  app.whenReady().then(() => {
+    if (!isDev) {
+      // Menu minimal : garde le copier-coller, sans rechargement ni outils de développement.
+      Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: 'editMenu' }]));
+    }
 
-  registerIpc(
-    () => mainWindow,
-    () => db
-  );
-  createWindow();
+    session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => {
+      callback(false);
+    });
 
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    try {
+      db = openDatabase(path.join(app.getPath('userData'), 'mon-garage.db'));
+    } catch (err) {
+      dialog.showErrorBox('Erreur de base de données', err.message);
+      app.quit();
+      return;
+    }
+
+    registerIpc(
+      () => mainWindow,
+      () => db
+    );
+    createWindow();
   });
-});
+}
 
 app.on('before-quit', () => {
   if (db) {
@@ -87,6 +99,4 @@ app.on('before-quit', () => {
   }
 });
 
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit();
-});
+app.on('window-all-closed', () => app.quit());

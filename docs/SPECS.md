@@ -4,13 +4,13 @@
 Application de bureau Windows, locale et hors-ligne, pour suivre l'entretien de motos et de voitures. Interface en français. Aucun backend, aucun compte, aucune synchronisation. Pas de mobile en V1.
 
 ## 2. Périmètre V1
-- Garage : cartes de véhicules (photo, marque/modèle, km, dernier entretien, prochain entretien, badge OK / Bientôt / En retard). Ajout, modification, suppression avec confirmation.
+- Garage : cartes de véhicules (photo, marque/modèle, km, dernier entretien, prochain entretien, badge OK / Bientôt / En retard). Ajout, modification, suppression avec confirmation. Un clic sur une carte ouvre la fiche du véhicule.
 - Fiche véhicule à onglets : Résumé, Historique (filtrable), Suivi d'entretien, Objectifs et pièces, Documents.
 - Alertes d'échéances et tableau de bord.
 - Modèles d'entretien préremplis moto et voiture, modifiables.
 - Extras : graphiques de coûts, export par véhicule (CSV, PDF et fichiers), sauvegarde et restauration complètes (dossier : base SQLite, photos et pièces jointes).
 
-Hors périmètre V1 : mobile, synchronisation, comptes, immatriculation, VIN.
+Hors périmètre V1 : mobile, synchronisation, comptes, immatriculation, VIN, page de réglages (les seuils d'alerte restent ceux par défaut) et réinitialisation des données.
 
 ## 3. Véhicules
 Champs communs : marque, modèle, année, km actuel, photo, notes.
@@ -21,7 +21,7 @@ Détail des champs spécifiques (stockés dans `specs_json`, tous facultatifs) :
 - Moto : cylindrée (cm³), transmission (chaîne, cardan, courroie), pas de chaîne, pneu avant, pneu arrière, pression avant et arrière (bar), type d'huile, capacité d'huile (L), refroidissement (air, air/huile, liquide).
 - Voiture : motorisation (essence, diesel, hybride, électrique), boîte (manuelle, automatique, robotisée), taille des pneus, pression avant et arrière (bar), type d'huile, capacité d'huile (L), type de filtre.
 - La photo du véhicule est copiée dans `userData/photos/` sous un nom aléatoire (jpg, png, webp, 50 Mo maximum).
-- Tant que le calcul des échéances n'existe pas (étape 6), les cartes affichent le badge neutre « Non suivi ».
+- Un véhicule dont aucune tâche n'a d'entrée d'historique rattachée affiche le badge neutre « Non suivi ».
 
 
 ## 4. Modèle de données (SQLite, migrations versionnées)
@@ -30,7 +30,7 @@ Règle : l'échéance est calculée dans le code, jamais stockée.
 Conventions de données :
 - Dates en texte ISO (AAAA-MM-JJ), montants en euros.
 - `goals.priorite` : 1 (haute) à 3 (basse), 2 par défaut.
-- Entretiens créés depuis un modèle : `derniere_date` et `dernier_km` vides tant que l'utilisateur n'a rien renseigné.
+- Tâches créées depuis un modèle : « Non suivi » tant qu'aucune entrée d'historique ne leur est rattachée.
 - Le type d'un véhicule (moto ou voiture) ne change pas après sa création.
 - Valeurs des modèles d'entretien : génériques, à adapter au manuel du constructeur.
 
@@ -42,13 +42,13 @@ Le calcul est une fonction pure (`src/main/due.js`), testée avec Jest. Rien n'e
 
 Règles :
 - Un seul intervalle suffit (km ou mois). Les deux peuvent être renseignés.
-- Un critère n'est calculable que si le dernier entretien correspondant (kilométrage ou date) est renseigné. Sans aucun critère calculable, le statut est « Non suivi ».
+- Le dernier entretien d'une tâche (date et kilométrage) est lu dans l'entrée d'historique rattachée la plus récente. Sans entrée rattachée, aucun critère n'est calculable et le statut est « Non suivi ».
 - Statuts par critère : En retard si le reste est inférieur ou égal à 0 ; Bientôt si le reste est inférieur ou égal au seuil d'alerte (1000 km et 30 jours par défaut, table `settings`) ; OK sinon. Le seuil est inclusif.
 - L'échéance retenue est la plus grave (En retard, puis Bientôt, puis OK). À gravité égale, on retient le critère dont la part restante de l'intervalle est la plus faible.
 - Fin de mois : 31 janvier + 1 mois donne le 28 février (29 en année bissextile).
 - Refus : kilométrage négatif, intervalle nul ou négatif, date impossible, seuil négatif.
 - Le statut d'un véhicule est le plus grave de ses tâches ; sa « prochaine échéance » est la tâche la plus urgente.
-- « Marquer comme fait » crée une entrée d'historique (type = nom de la tâche), met à jour le dernier entretien de la tâche et le kilométrage du véhicule s'il est dépassé.
+- « Marquer comme fait » crée une entrée d'historique rattachée à la tâche (type = nom de la tâche) et met à jour le kilométrage du véhicule s'il est dépassé.
 - Un entretien saisi directement dans l'historique ne met pas à jour les tâches prévues : seul « Marquer comme fait » le fait.
 
 ## 5 bis. Historique d'entretien
@@ -66,6 +66,7 @@ Noms nettoyés (protection contre le path traversal). Miniatures pour les photos
 
 ## 7. Sécurité
 contextIsolation true, nodeIntegration false, preload.js exposant une API IPC minimale et validée, CSP stricte, liens externes via shell.openExternal limité à http/https. Aucun secret dans le dépôt.
+Une seule instance de l'application peut tourner à la fois. Dans la version distribuée, les outils de développement et le rechargement de la page sont désactivés, et le menu se réduit à « Édition ».
 
 ## 7 bis. Objectifs et pièces
 - Un objectif : titre, statut (idée, à acheter, commandé, monté), priorité (1 haute, 2 normale, 3 basse), budget facultatif, notes.
@@ -123,7 +124,7 @@ Thème « Télémétrie », inspiré d'un tableau de bord de moto de course (rou
 - Thème clair : reporté après la V1 si le temps le permet.
 
 ## 9. Qualité
-Jest pour la logique (échéances, validations), Playwright pour l'UI, GitHub Actions pour le build.
+Jest pour le calcul des échéances, scripts de test Node (npm run test:db) pour la base et la logique métier, tests manuels guidés pour l'interface. Les tests restent dans le dépôt mais ne sont pas inclus dans l'installateur. Le build de l'installateur est défini à l'étape 11.
 
 ## 10. Plan V1
 | Étape | Contenu |

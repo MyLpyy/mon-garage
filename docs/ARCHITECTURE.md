@@ -15,17 +15,20 @@ Flux des appels :
 
     mon-garage/
     ├── src/
-    │   ├── main/        main.js, db.js, ipc.js, files.js
+    │   ├── main/        main.js, ipc.js, db.js, specs.js, validation.js, logs.js, plans.js, due.js,
+    │   │                goals.js, dashboard.js, documents.js, attachments.js, files.js, image-utils.js,
+    │   │                vehicle-report.js, report-html.js, vehicle-export.js, backup.js, backup-files.js
     │   ├── preload/     preload.js
-    │   └── renderer/    index.html, css/, js/ (pages garage, vehicule)
-    ├── migrations/      001_init.sql, ...
-    ├── tests/
-    ├── docs/            SPECS.md, ARCHITECTURE.md
-    ├── build/           icône
-    ├── README.md, package.json, .gitignore, LICENSE
+    │   └── renderer/    index.html, css/style.css, js/ (dom.js, app.js, nav.js, garage.js, fiche.js,
+    │                    formulaires, documents.js, dashboard.js, backup.js, export-ui.js)
+    ├── migrations/      001_init.sql à 004_logs_plan_link.sql
+    ├── tests/           Jest (échéances) et scripts de test Node (*-smoke.js), hors installateur
+    ├── docs/            SPECS.md, ARCHITECTURE.md, images/ (captures du README)
+    ├── build/           icône (étape 11)
+    ├── README.md, package.json, .gitignore, .prettierrc, LICENSE
 
 ## Stack
-Electron, HTML/CSS/JS vanilla, SQLite via better-sqlite3, electron-builder (NSIS), Jest (logique), Playwright (UI), GitHub Actions (build). Les versions sont vérifiées au moment de chaque installation.
+Electron, HTML/CSS/JS vanilla, SQLite via better-sqlite3, Jest (logique), Prettier (formatage), electron-builder (NSIS, étape 11). Les versions sont vérifiées au moment de chaque installation.
 
 ## Sécurité Electron
 - `contextIsolation: true`, `nodeIntegration: false`.
@@ -33,13 +36,14 @@ Electron, HTML/CSS/JS vanilla, SQLite via better-sqlite3, electron-builder (NSIS
 - CSP stricte dans `index.html`.
 - `shell.openExternal` limité aux URL http/https.
 - Aucun secret dans le code ni dans le dépôt.
+- Une seule instance de l'application (requestSingleInstanceLock) : une seconde ouverture remet la première fenêtre au premier plan.
+- Outils de développement désactivés hors mode --dev ; menu réduit à « Édition » dans la version distribuée.
 
-## Canaux IPC (état étape 2)
+## Canaux IPC
 | Canal | Rôle | Validation |
 |---|---|---|
 | `app:get-version` | Renvoie la version de l'application | Appelant = fenêtre principale |
 | `shell:open-external` | Ouvre un lien dans le navigateur | Appelant de confiance, URL http/https uniquement |
-| `db:get-status` | Version du schéma, nombre de véhicules et de modèles | Appelant = fenêtre principale |
 | `vehicles:get-spec-schema` | Schéma des champs moto/voiture (sert à construire les formulaires) | Appelant de confiance |
 | `vehicles:list`, `vehicles:get` | Lecture des véhicules, avec miniature | Appelant de confiance, id validé |
 | `vehicles:create`, `vehicles:update` | Écriture d'un véhicule | Données validées et nettoyées côté main |
@@ -151,6 +155,13 @@ Tables : vehicles, maintenance_logs, maintenance_plans, goals, parts, attachment
 - `src/main/backup-files.js` : partie Electron. La restauration se fait en deux étapes (`backup:pick` puis `backup:restore` avec un jeton) : le renderer ne fournit jamais de chemin. Ordre : copie de sécurité dans `userData/sauvegardes-auto/`, fichiers de la sauvegarde copiés dans `userData/_restore/`, remplacement de la base en transaction, échange des dossiers `photos` et `attachments` (retour arrière en cas d'échec). `_restore` est vidé à chaque démarrage.
 - Interface : `src/renderer/js/backup.js` (page « Sauvegarde », entrée de menu S). La restauration enchaîne `pick` (contrôle et résumé), une confirmation, `restore`, puis `reload` de la fenêtre. La navigation reste gérée par le masquage des vues `vue-garage`, `vue-fiche`, `vue-dashboard` et `vue-sauvegarde`.
 
+## Modules partagés (étape 10)
+- `src/main/validation.js` : `validateId` et `text`, utilisés par `logs.js`, `goals.js`, `plans.js` et `documents.js`.
+- `src/main/image-utils.js` : contrôle du contenu réel des images et PDF, et miniatures JPEG mises en cache (utilisés par `files.js` et `attachments.js`).
+- Pièces jointes : `commitStaged` fonctionne en « tout ou rien ». Les copies et les lignes de base sont créées dans une transaction ; en cas d'échec, les fichiers déjà copiés sont supprimés.
+- `src/renderer/js/dom.js` regroupe les outils d'interface : `h`, `field`, `numberOrNull`, `pluriel`, `TYPE_LABEL`, `TYPE_ICON`, `marquerMenu`, `confirmDialog` et `afficherInfo`.
+- Carte du garage : un clic ouvre la fiche, sauf sur ses boutons, qui gardent leur action.
+
 ## Fichiers joints
 Copie dans `userData/attachments/<vehicle_id>/`, noms nettoyés, extensions jpg/png/webp/pdf, 50 Mo max.
 
@@ -160,3 +171,5 @@ Fonction pure (sans accès base ni horloge implicite), testée avec Jest.
 ## Décisions
 - Pas de framework front : taille réduite, surface d'attaque réduite.
 - Pas de synchronisation en V1 : données 100 % locales.
+- Pas de page de réglages ni de réinitialisation des données en V1.
+- Les tests restent dans le dépôt mais ne sont pas embarqués dans l'installateur.

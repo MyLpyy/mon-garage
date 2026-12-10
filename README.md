@@ -2,10 +2,12 @@
 
 Application de bureau Windows pour suivre l'entretien de tes motos et voitures : historique, suivi d'entretien, objectifs et pièces, documents. Fonctionne hors-ligne, tes données restent sur ton PC.
 
-> Statut : en cours de développement (V1). Disponible : gestion du garage (motos et voitures avec photo), fiche véhicule, historique d'entretien avec photos et PDF, suivi d'entretien avec échéances, objectifs de modification avec pièces et budget, documents du véhicule, tableau de bord avec alertes de retard et graphiques de coûts, export de dossier de revente par véhicule, sauvegarde et restauration complètes. À venir : tests de bout en bout, finitions et installateur Windows.
+> Statut : V1 en finalisation. Toutes les fonctionnalités sont disponibles ; il reste l'installateur Windows.
+
+![Garage](docs/images/garage.png)
 
 ## Fonctionnalités
-- Garage de véhicules avec badges OK / Bientôt / En retard
+- Garage de véhicules avec badges OK / Bientôt / En retard ; un clic sur une carte ouvre la fiche
 - Historique d'entretien filtrable, avec pièces jointes (photos, PDF)
 - Suivi d'entretien (échéance en km ou en temps), calculé à partir de l'historique
 - Objectifs, pièces et budget, avec ajout des pièces montées à l'historique
@@ -14,8 +16,14 @@ Application de bureau Windows pour suivre l'entretien de tes motos et voitures :
 - Export par véhicule pour la revente : dossier avec historique CSV, rapport PDF et fichiers joints
 - Sauvegarde et restauration complètes (dossier contenant la base, les photos et les pièces jointes), avec copie de sécurité automatique avant restauration
 
+## Aperçu
+![Fiche véhicule](docs/images/fiche-resume.png)
+![Suivi d'entretien](docs/images/suivi-entretien.png)
+![Objectifs et pièces](docs/images/objectifs-pieces.png)
+![Tableau de bord](docs/images/tableau-de-bord.png)
+
 ## Technologies
-Electron, HTML/CSS/JS, SQLite (better-sqlite3), Jest, Playwright.
+Electron, HTML/CSS/JS, SQLite (better-sqlite3), Jest, Prettier.
 
 ## Prérequis
 - Node.js 22.12 ou plus (LTS recommandée)
@@ -48,6 +56,14 @@ Logique pure (calcul des échéances) avec Jest :
 Couche base de données et logique métier (Node, bases en mémoire ou temporaires) :
 
     npm run test:db
+
+Les tests restent dans le dépôt mais ne sont pas inclus dans l'application distribuée.
+
+## Formatage
+Le code est formaté par Prettier :
+
+    npm run format
+    npm run format:check
 
 ## Documentation
 - [Spécifications](docs/SPECS.md)
