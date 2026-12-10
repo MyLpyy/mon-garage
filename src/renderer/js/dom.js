@@ -53,7 +53,6 @@ MG.formatEuro = function formatEuro(value) {
   return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(value || 0);
 };
 
-
 MG.formatNombre = function formatNombre(value) {
   return new Intl.NumberFormat('fr-FR').format(value);
 };
@@ -79,7 +78,6 @@ MG.decrireCritere = function decrireCritere(echeance) {
   if (echeance.critere === 'temps') return MG.resteJours(echeance.reste_jours);
   return '—';
 };
-
 
 MG.OBJECTIF_STATUTS = [
   { value: 'idee', label: 'Idée' },
@@ -196,11 +194,15 @@ MG.hoteDe = function hoteDe(url) {
           paragraphes.map((texte) => h('p', { class: 'notes-texte', text: texte })),
           avertissements.length > 0
             ? h(
-              'div',
-              {},
-              h('p', { text: "Certains fichiers n'ont pas pu être copiés :" }),
-              h('ul', { class: 'export-avertissements' }, avertissements.map((a) => h('li', { text: a })))
-            )
+                'div',
+                {},
+                h('p', { text: "Certains fichiers n'ont pas pu être copiés :" }),
+                h(
+                  'ul',
+                  { class: 'export-avertissements' },
+                  avertissements.map((a) => h('li', { text: a }))
+                )
+              )
             : null,
           h(
             'div',

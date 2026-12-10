@@ -10,40 +10,52 @@ const report = require('../src/main/vehicle-report');
 const JOUR = '2026-04-01';
 const db = openDatabase(':memory:');
 const moto = createVehicle(db, {
-    type: 'moto',
-    marque: 'Ducati',
-    modele: 'Monster 695',
-    annee: 2007,
-    km_actuel: 12000,
-    notes: 'Remarque privée',
-    specs: { cylindree: 695, transmission: 'chaine' }
+  type: 'moto',
+  marque: 'Ducati',
+  modele: 'Monster 695',
+  annee: 2007,
+  km_actuel: 12000,
+  notes: 'Remarque privée',
+  specs: { cylindree: 695, transmission: 'chaine' }
 });
 
 // Historique : une entrée rattachée au suivi, une libre, une avec un texte piégé pour Excel
 const plan = plansApi.listPlansWithDue(db, moto.id, JOUR)[0];
 const fait = plansApi.markDone(db, plan.id, { date: '2026-03-10', km: 12500, cout: 54.9 });
 logsApi.createLog(db, moto.id, {
-    date: '2026-01-05',
-    km: 12000,
-    type: 'Pneus avant/arrière',
-    cout: 310,
-    realise_par: 'atelier',
-    notes: 'Remarque'
+  date: '2026-01-05',
+  km: 12000,
+  type: 'Pneus avant/arrière',
+  cout: 310,
+  realise_par: 'atelier',
+  notes: 'Remarque'
 });
 logsApi.createLog(db, moto.id, { date: '2026-02-01', km: 12100, type: '=HYPERLINK("x")', cout: 0 });
 
 // Pièces jointes et documents
 const addFile = (logId, nom, uuidChar) =>
-    db
-        .prepare('INSERT INTO attachments (vehicle_id, log_id, type, chemin, nom_original) VALUES (?, ?, ?, ?, ?)')
-        .run(moto.id, logId, 'pdf', `attachments/${moto.id}/${uuidChar.repeat(8)}-aaaa-aaaa-aaaa-${uuidChar.repeat(12)}.pdf`, nom);
+  db
+    .prepare('INSERT INTO attachments (vehicle_id, log_id, type, chemin, nom_original) VALUES (?, ?, ?, ?, ?)')
+    .run(
+      moto.id,
+      logId,
+      'pdf',
+      `attachments/${moto.id}/${uuidChar.repeat(8)}-aaaa-aaaa-aaaa-${uuidChar.repeat(12)}.pdf`,
+      nom
+    );
 addFile(fait.log.id, 'Facture: huile?.pdf', 'a');
 addFile(fait.log.id, 'Facture: huile?.pdf', 'b');
 addFile(null, 'manuel.pdf', 'c');
 
 // Objectifs : seuls les montés ou partiellement montés sortent
 const g1 = goalsApi.createGoal(db, moto.id, { titre: 'Échappement', statut: 'monte', budget: 600 });
-goalsApi.createPart(db, g1.id, { nom: 'Silencieux', reference: 'S-100', prix: 450, statut: 'monte', url: 'https://exemple.fr/x' });
+goalsApi.createPart(db, g1.id, {
+  nom: 'Silencieux',
+  reference: 'S-100',
+  prix: 450,
+  statut: 'monte',
+  url: 'https://exemple.fr/x'
+});
 goalsApi.createPart(db, g1.id, { nom: 'Joint', prix: 20 });
 const g2 = goalsApi.createGoal(db, moto.id, { titre: 'Poignées', statut: 'commande' });
 goalsApi.createPart(db, g2.id, { nom: 'Poignées chauffantes', prix: 95, statut: 'monte' });
@@ -56,13 +68,19 @@ const r = report.buildReport(db, moto.id, JOUR);
 
 // Véhicule
 assert.equal(r.vehicle.notes, 'Remarque privée');
-assert.deepEqual(r.vehicle.specs.find((s) => s.label === 'Transmission'), { label: 'Transmission', value: 'Chaîne' });
+assert.deepEqual(
+  r.vehicle.specs.find((s) => s.label === 'Transmission'),
+  { label: 'Transmission', value: 'Chaîne' }
+);
 assert.equal(r.dossier, 'Ducati Monster 695 - export 2026-04-01');
 
 // Historique complet, plus récent d'abord
 assert.equal(r.historique.nb, 3);
 assert.equal(r.historique.cout_total, 364.9);
-assert.deepEqual(r.historique.entrees.map((e) => e.date), ['2026-03-10', '2026-02-01', '2026-01-05']);
+assert.deepEqual(
+  r.historique.entrees.map((e) => e.date),
+  ['2026-03-10', '2026-02-01', '2026-01-05']
+);
 assert.equal(r.historique.entrees[0].suivi, true);
 assert.equal(r.historique.entrees[1].suivi, false);
 
@@ -72,18 +90,24 @@ assert.equal(new Set(cibles.map((c) => c.toLowerCase())).size, cibles.length);
 const piecesLog = r.historique.entrees[0].fichiers;
 assert.equal(piecesLog.length, 2);
 for (const cible of piecesLog) {
-    assert.ok(cible.startsWith('pieces-jointes/2026-03-10_'), cible);
-    assert.ok(cible.endsWith('.pdf'), cible);
-    assert.ok(!/[:?]/.test(cible), cible);
+  assert.ok(cible.startsWith('pieces-jointes/2026-03-10_'), cible);
+  assert.ok(cible.endsWith('.pdf'), cible);
+  assert.ok(!/[:?]/.test(cible), cible);
 }
 assert.ok(piecesLog.some((c) => c.includes(' (2)')));
-assert.deepEqual(r.documents.map((d) => d.fichier), ['documents/manuel.pdf']);
+assert.deepEqual(
+  r.documents.map((d) => d.fichier),
+  ['documents/manuel.pdf']
+);
 
 // Objectifs : montés uniquement, sans budget ni lien
 const titres = r.accessoires.map((a) => a.titre).sort();
 assert.deepEqual(titres, ['Poignées', 'Échappement'].sort());
 const echappement = r.accessoires.find((a) => a.titre === 'Échappement');
-assert.deepEqual(echappement.pieces.map((p) => p.nom), ['Silencieux']);
+assert.deepEqual(
+  echappement.pieces.map((p) => p.nom),
+  ['Silencieux']
+);
 assert.deepEqual(Object.keys(echappement.pieces[0]).sort(), ['date_montage', 'nom', 'prix', 'reference']);
 assert.ok(!('budget' in echappement));
 

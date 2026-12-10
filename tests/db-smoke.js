@@ -11,8 +11,7 @@ const {
 } = require('../src/main/db');
 
 const db = openDatabase(':memory:');
-const countPlans = (id) =>
-  db.prepare('SELECT COUNT(*) AS n FROM maintenance_plans WHERE vehicle_id = ?').get(id).n;
+const countPlans = (id) => db.prepare('SELECT COUNT(*) AS n FROM maintenance_plans WHERE vehicle_id = ?').get(id).n;
 
 // Migrations et modèles
 const countTemplates = (type) => db.prepare('SELECT COUNT(*) AS n FROM templates WHERE type = ?').get(type).n;

@@ -81,7 +81,11 @@
     zone.hidden = false;
     zone.replaceChildren(
       bandeauAlertes(alertes, 2),
-      tuile('Coût sur 12 mois', formatEuro(totaux.cout_12_mois), `${pluriel(totaux.nb_entretiens, 'entretien')} au total`),
+      tuile(
+        'Coût sur 12 mois',
+        formatEuro(totaux.cout_12_mois),
+        `${pluriel(totaux.nb_entretiens, 'entretien')} au total`
+      ),
       h('button', {
         type: 'button',
         class: 'btn btn-contour',
@@ -98,7 +102,12 @@
       'article',
       { class: 'stat' },
       h('p', { class: 'etiquette', text: label }),
-      h('p', { class: 'stat-valeur' }, h('span', { class: 'petit', text: valeur }), detail ? h('small', { text: detail }) : null)
+      h(
+        'p',
+        { class: 'stat-valeur' },
+        h('span', { class: 'petit', text: valeur }),
+        detail ? h('small', { text: detail }) : null
+      )
     );
   }
 
@@ -133,25 +142,31 @@
           svg('title', { text: `${long} : ${formatEuro(m.total)} (${pluriel(m.nb, 'entretien')})` }),
           hauteur > 0
             ? svg('rect', {
-              class: i === parMois.length - 1 ? 'graph-barre courant' : 'graph-barre',
-              x,
-              y: BASE - hauteur,
-              width: LARGEUR_BARRE,
-              height: hauteur
-            })
+                class: i === parMois.length - 1 ? 'graph-barre courant' : 'graph-barre',
+                x,
+                y: BASE - hauteur,
+                width: LARGEUR_BARRE,
+                height: hauteur
+              })
             : null,
           m.total > 0
             ? svg('text', {
-              class: 'graph-valeur',
-              x: centre,
-              y: BASE - hauteur - 6,
-              'text-anchor': 'middle',
-              text: formatNombre(Math.round(m.total))
-            })
+                class: 'graph-valeur',
+                x: centre,
+                y: BASE - hauteur - 6,
+                'text-anchor': 'middle',
+                text: formatNombre(Math.round(m.total))
+              })
             : null,
           svg('text', { class: 'graph-texte', x: centre, y: BASE + 16, 'text-anchor': 'middle', text: court }),
           i === 0 || m.mois.endsWith('-01')
-            ? svg('text', { class: 'graph-texte', x: centre, y: BASE + 30, 'text-anchor': 'middle', text: m.mois.slice(0, 4) })
+            ? svg('text', {
+                class: 'graph-texte',
+                x: centre,
+                y: BASE + 30,
+                'text-anchor': 'middle',
+                text: m.mois.slice(0, 4)
+              })
             : null
         )
       );
@@ -244,7 +259,11 @@
     );
 
     if (data.vehicules.length === 0) {
-      vue().replaceChildren(entete, messageEl, h('p', { class: 'vide', text: 'Ajoute un véhicule pour voir ton tableau de bord.' }));
+      vue().replaceChildren(
+        entete,
+        messageEl,
+        h('p', { class: 'vide', text: 'Ajoute un véhicule pour voir ton tableau de bord.' })
+      );
       return;
     }
 

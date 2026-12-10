@@ -7,11 +7,11 @@ const plans = require('../src/main/plans');
 
 const db = openDatabase(':memory:');
 const moto = createVehicle(db, {
-    type: 'moto',
-    marque: 'Ducati',
-    modele: 'Monster 695',
-    annee: 2007,
-    km_actuel: 12500
+  type: 'moto',
+  marque: 'Ducati',
+  modele: 'Monster 695',
+  annee: 2007,
+  km_actuel: 12500
 });
 const AUJOURDHUI = '2026-03-10';
 
@@ -92,11 +92,11 @@ assert.equal(nbLogs(), avant, 'échec : aucune entrée créée');
 
 // Modifier la date d'une entrée rattachée recalcule l'échéance et garde le rattachement
 const modifie = logsApi.updateLog(db, fait.log.id, {
-    date: '2025-01-10',
-    km: 12600,
-    type: vidange.tache,
-    cout: 60,
-    realise_par: 'moi'
+  date: '2025-01-10',
+  km: 12600,
+  type: vidange.tache,
+  cout: 60,
+  realise_par: 'moi'
 });
 assert.equal(modifie.plan_id, vidange.id);
 assert.equal(etat(vidange.id).echeance.statut, 'retard');
@@ -110,10 +110,10 @@ assert.equal(plans.deletePlan(db, graissage.id), false);
 
 // Création et validation : les valeurs de dernier entretien saisies à la main sont ignorées
 const nouveau = plans.createPlan(db, moto.id, {
-    tache: 'Contrôle chaîne',
-    intervalle_mois: 6,
-    derniere_date: '2026-01-01',
-    dernier_km: 5
+  tache: 'Contrôle chaîne',
+  intervalle_mois: 6,
+  derniere_date: '2026-01-01',
+  dernier_km: 5
 });
 assert.equal(nouveau.intervalle_km, null);
 assert.equal(nouveau.derniere_date, null);
@@ -131,4 +131,4 @@ assert.equal(db.prepare('SELECT COUNT(*) AS n FROM maintenance_plans WHERE vehic
 assert.equal(db.prepare('SELECT COUNT(*) AS n FROM maintenance_logs WHERE vehicle_id = ?').get(moto.id).n, 0);
 
 db.close();
-console.log('OK : tests du suivi d\'entretien passent');
+console.log("OK : tests du suivi d'entretien passent");

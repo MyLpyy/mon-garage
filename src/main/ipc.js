@@ -291,7 +291,6 @@ function registerIpc(getMainWindow, getDb) {
     if (win) win.webContents.reload();
     return true;
   });
-
 }
 
 module.exports = { registerIpc, isSafeExternalUrl };

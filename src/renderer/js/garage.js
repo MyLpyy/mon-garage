@@ -91,8 +91,18 @@
             text: 'Ouvrir',
             onclick: () => MG.fiche.open(vehicle.id)
           }),
-          h('button', { type: 'button', class: 'btn btn-contour btn-petit', text: 'Modifier', onclick: () => edit(vehicle) }),
-          h('button', { type: 'button', class: 'btn btn-discret btn-petit', text: 'Supprimer', onclick: () => remove(vehicle) })
+          h('button', {
+            type: 'button',
+            class: 'btn btn-contour btn-petit',
+            text: 'Modifier',
+            onclick: () => edit(vehicle)
+          }),
+          h('button', {
+            type: 'button',
+            class: 'btn btn-discret btn-petit',
+            text: 'Supprimer',
+            onclick: () => remove(vehicle)
+          })
         )
       )
     );

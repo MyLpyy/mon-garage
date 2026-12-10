@@ -77,9 +77,7 @@
         const values = editing && vehicle.type === type ? vehicle.specs : {};
         specControls = defs.map((def) => ({ def, input: buildControl(def, values[def.key]) }));
         specsBox.replaceChildren(
-          ...specControls.map(({ def, input }) =>
-            field(def.unit ? `${def.label} (${def.unit})` : def.label, input)
-          )
+          ...specControls.map(({ def, input }) => field(def.unit ? `${def.label} (${def.unit})` : def.label, input))
         );
       };
 

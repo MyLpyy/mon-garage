@@ -132,7 +132,10 @@
         }),
         boutonRestaurer
       ),
-      h('p', { class: 'aide', text: 'Les sauvegardes ne sont pas chiffrées : elles contiennent tes notes et tes documents en clair.' })
+      h('p', {
+        class: 'aide',
+        text: 'Les sauvegardes ne sont pas chiffrées : elles contiennent tes notes et tes documents en clair.'
+      })
     );
   }
 

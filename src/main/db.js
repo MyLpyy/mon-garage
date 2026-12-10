@@ -82,9 +82,7 @@ function validateVehicle(input) {
   if (!VEHICLE_TYPES.includes(input.type)) throw new Error('Type de véhicule invalide');
 
   const photoPath =
-    input.photo_path === undefined || input.photo_path === null || input.photo_path === ''
-      ? null
-      : input.photo_path;
+    input.photo_path === undefined || input.photo_path === null || input.photo_path === '' ? null : input.photo_path;
   if (photoPath !== null && !isValidPhotoPath(photoPath)) throw new Error('Chemin de photo invalide');
 
   return {
