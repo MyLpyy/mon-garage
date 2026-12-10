@@ -78,11 +78,6 @@ function registerIpc(getMainWindow, getDb) {
     return app.getVersion();
   });
 
-  ipcMain.handle('db:get-status', (event) => {
-    if (!isTrusted(event)) throw new Error('Appelant non autorisé');
-    return dbApi.getDbStatus(getDb());
-  });
-
   ipcMain.handle('shell:open-external', async (event, url) => {
     if (!isTrusted(event)) throw new Error('Appelant non autorisé');
     if (!isSafeExternalUrl(url)) {

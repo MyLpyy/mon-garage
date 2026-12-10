@@ -1,10 +1,11 @@
 'use strict';
 
-const { app, dialog, nativeImage, shell } = require('electron');
+const { app, dialog, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const documents = require('./documents');
+const imageUtils = require('./image-utils');
 
 const MAX_BYTES = 50 * 1024 * 1024;
 const MAX_FILES_PER_LOG = 20;
@@ -12,7 +13,7 @@ const EXTENSIONS = { '.jpg': 'photo', '.jpeg': 'photo', '.png': 'photo', '.webp'
 const PATH_PATTERN = documents.ATTACHMENT_PATH_PATTERN;
 
 const staged = new Map();
-const thumbnailCache = new Map();
+const thumbnails = imageUtils.createThumbnailer({ width: 160, quality: 75 });
 
 const rootDir = () => path.join(app.getPath('userData'), 'attachments');
 const tmpDir = () => path.join(rootDir(), '_tmp');
@@ -30,18 +31,7 @@ function sanitizeName(filePath) {
 }
 
 function matchesType(filePath, type) {
-    const fd = fs.openSync(filePath, 'r');
-    try {
-        const header = Buffer.alloc(12);
-        fs.readSync(fd, header, 0, 12, 0);
-        if (type === 'pdf') return header.toString('ascii', 0, 4) === '%PDF';
-        const isJpeg = header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff;
-        const isPng = header.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
-        const isWebp = header.toString('ascii', 0, 4) === 'RIFF' && header.toString('ascii', 8, 12) === 'WEBP';
-        return isJpeg || isPng || isWebp;
-    } finally {
-        fs.closeSync(fd);
-    }
+    return type === 'pdf' ? imageUtils.hasPdfSignature(filePath) : imageUtils.hasImageSignature(filePath);
 }
 
 function absolutePath(relativePath) {
@@ -59,21 +49,12 @@ function removeFile(relativePath) {
     } catch (err) {
         if (err.code !== 'ENOENT') console.error('Suppression de pièce jointe impossible :', err.message);
     }
-    thumbnailCache.delete(relativePath);
+    thumbnails.forget(relativePath);
 }
 
 function thumbnail(relativePath) {
     try {
-        const absolute = absolutePath(relativePath);
-        const mtime = fs.statSync(absolute).mtimeMs;
-        const cached = thumbnailCache.get(relativePath);
-        if (cached && cached.mtime === mtime) return cached.dataUrl;
-        const image = nativeImage.createFromPath(absolute);
-        if (image.isEmpty()) return null;
-        const resized = image.resize({ width: 160, quality: 'good' });
-        const dataUrl = `data:image/jpeg;base64,${resized.toJPEG(75).toString('base64')}`;
-        thumbnailCache.set(relativePath, { mtime, dataUrl });
-        return dataUrl;
+        return thumbnails.get(relativePath, absolutePath(relativePath));
     } catch {
         return null;
     }
@@ -153,19 +134,36 @@ function commitStaged(db, vehicleId, logId, tokens) {
         );
     }
 
+    const items = list.map((token) => {
+        const item = staged.get(token);
+        if (!item) throw new Error('une pièce jointe sélectionnée est introuvable, à ajouter à nouveau');
+        return { token, item };
+    });
+
     const folder = path.join(rootDir(), String(vehicleId));
     fs.mkdirSync(folder, { recursive: true });
     const insert = db.prepare(
         'INSERT INTO attachments (vehicle_id, log_id, type, chemin, nom_original) VALUES (?, ?, ?, ?, ?)'
     );
 
-    for (const token of list) {
-        const item = staged.get(token);
-        if (!item) throw new Error('une pièce jointe sélectionnée est introuvable, à ajouter à nouveau');
-        const fileName = `${crypto.randomUUID()}${item.extension}`;
-        fs.copyFileSync(item.tmpPath, path.join(folder, fileName), fs.constants.COPYFILE_EXCL);
-        fs.unlinkSync(item.tmpPath);
-        insert.run(vehicleId, logId, item.type, `attachments/${vehicleId}/${fileName}`, item.nom);
+    const copied = [];
+    try {
+        db.transaction(() => {
+            for (const { item } of items) {
+                const fileName = `${crypto.randomUUID()}${item.extension}`;
+                const destination = path.join(folder, fileName);
+                fs.copyFileSync(item.tmpPath, destination, fs.constants.COPYFILE_EXCL);
+                copied.push(destination);
+                insert.run(vehicleId, logId, item.type, `attachments/${vehicleId}/${fileName}`, item.nom);
+            }
+        })();
+    } catch (err) {
+        for (const file of copied) fs.rmSync(file, { force: true });
+        throw err;
+    }
+
+    for (const { token, item } of items) {
+        fs.rmSync(item.tmpPath, { force: true });
         staged.delete(token);
     }
 }

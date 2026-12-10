@@ -175,23 +175,6 @@ function deleteVehicle(db, id) {
   return info.changes > 0;
 }
 
-/* ---------- Modèles et état ---------- */
-
-function listTemplates(db, type) {
-  if (!VEHICLE_TYPES.includes(type)) throw new Error('Type de véhicule invalide');
-  return db
-    .prepare('SELECT id, type, tache, intervalle_km, intervalle_mois FROM templates WHERE type = ? ORDER BY id')
-    .all(type);
-}
-
-function getDbStatus(db) {
-  return {
-    schemaVersion: db.pragma('user_version', { simple: true }),
-    vehicles: db.prepare('SELECT COUNT(*) AS n FROM vehicles').get().n,
-    templates: db.prepare('SELECT COUNT(*) AS n FROM templates').get().n
-  };
-}
-
 module.exports = {
   openDatabase,
   runMigrations,
@@ -199,7 +182,5 @@ module.exports = {
   getVehicle,
   listVehicles,
   updateVehicle,
-  deleteVehicle,
-  listTemplates,
-  getDbStatus
+  deleteVehicle
 };

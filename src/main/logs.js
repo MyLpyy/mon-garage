@@ -1,15 +1,9 @@
 'use strict';
 
-const MAX_ID = Number.MAX_SAFE_INTEGER;
+const { validateId, text } = require('./validation');
+
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const REALISE_PAR = ['atelier', 'moi'];
-
-function validateId(value, label) {
-    if (!Number.isInteger(value) || value < 1 || value > MAX_ID) {
-        throw new Error(`${label} invalide`);
-    }
-    return value;
-}
 
 function isRealDate(value) {
     if (typeof value !== 'string' || !DATE_PATTERN.test(value)) return false;
@@ -17,21 +11,6 @@ function isRealDate(value) {
     if (year < 1900 || year > 2100) return false;
     const date = new Date(Date.UTC(year, month - 1, day));
     return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
-}
-
-function text(value, label, max, required) {
-    if (value === undefined || value === null || value === '') {
-        if (required) throw new Error(`${label} obligatoire`);
-        return null;
-    }
-    if (typeof value !== 'string') throw new Error(`${label} invalide`);
-    const clean = value.trim();
-    if (clean === '') {
-        if (required) throw new Error(`${label} obligatoire`);
-        return null;
-    }
-    if (clean.length > max) throw new Error(`${label} trop long (${max} caractères maximum)`);
-    return clean;
 }
 
 function validateLog(input) {

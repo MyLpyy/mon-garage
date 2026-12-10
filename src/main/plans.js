@@ -1,14 +1,9 @@
 'use strict';
 
+const { validateId } = require('./validation');
+
 const logsApi = require('./logs');
 const due = require('./due');
-
-const MAX_ID = Number.MAX_SAFE_INTEGER;
-
-function validateId(value, label) {
-    if (!Number.isInteger(value) || value < 1 || value > MAX_ID) throw new Error(`${label} invalide`);
-    return value;
-}
 
 function optionalInt(value, label, min, max) {
     if (value === undefined || value === null || value === '') return null;

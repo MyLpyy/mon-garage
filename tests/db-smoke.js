@@ -7,9 +7,7 @@ const {
   getVehicle,
   listVehicles,
   updateVehicle,
-  deleteVehicle,
-  listTemplates,
-  getDbStatus
+  deleteVehicle
 } = require('../src/main/db');
 
 const db = openDatabase(':memory:');
@@ -17,9 +15,10 @@ const countPlans = (id) =>
   db.prepare('SELECT COUNT(*) AS n FROM maintenance_plans WHERE vehicle_id = ?').get(id).n;
 
 // Migrations et modèles
-assert.equal(getDbStatus(db).schemaVersion, 4);
-assert.equal(listTemplates(db, 'moto').length, 12);
-assert.equal(listTemplates(db, 'voiture').length, 10);
+const countTemplates = (type) => db.prepare('SELECT COUNT(*) AS n FROM templates WHERE type = ?').get(type).n;
+assert.equal(db.pragma('user_version', { simple: true }), 4);
+assert.equal(countTemplates('moto'), 12);
+assert.equal(countTemplates('voiture'), 10);
 
 // Création moto : specs JSON + copie des modèles
 const moto = createVehicle(db, {

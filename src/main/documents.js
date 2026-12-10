@@ -3,10 +3,7 @@
 const MAX_DOCUMENTS_PER_VEHICLE = 100;
 const ATTACHMENT_PATH_PATTERN = /^attachments\/[1-9]\d{0,9}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp|pdf)$/;
 
-function checkId(value, label) {
-    if (!Number.isInteger(value) || value < 1) throw new Error(`${label} invalide`);
-    return value;
-}
+const { validateId: checkId } = require('./validation');
 
 function countDocuments(db, vehicleId) {
     checkId(vehicleId, 'Véhicule');
