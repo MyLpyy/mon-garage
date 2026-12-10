@@ -68,6 +68,10 @@ body {
   color: var(--accent-texte);
 }
 
+.muted {
+  color: var(--muted);
+}
+
 .app {
   display: flex;
   min-height: 100vh;
@@ -373,8 +377,8 @@ body {
   color: #fff;
   font-weight: 700;
   background: var(--accent);
-  border: 0;
-  padding: 0.7rem 1.4rem;
+  border: 1px solid transparent;
+  padding: 0.6rem 1.4rem;
   clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
 }
 
@@ -384,10 +388,6 @@ body {
 
 .btn-primaire:focus-visible {
   outline-offset: -4px;
-}
-
-.btn-secondaire {
-  background: var(--surface-2);
 }
 
 .btn-contour {
@@ -440,6 +440,7 @@ body {
 
 .carte {
   display: flex;
+  cursor: pointer;
   padding: 1px;
   background: var(--bord);
   clip-path: polygon(0 0, calc(100% - var(--coupe)) 0, 100% var(--coupe), 100% 100%, var(--coupe) 100%, 0 calc(100% - var(--coupe)));
@@ -481,7 +482,7 @@ body {
 .carte-degrade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, rgba(20, 20, 20, 0) 35%, var(--surface) 100%);
+  background: linear-gradient(to bottom, rgba(20, 20, 20, 0) 20%, rgba(20, 20, 20, 0.55) 60%, var(--surface) 100%);
 }
 
 .carte-titres {
@@ -498,6 +499,11 @@ body {
   font-style: italic;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+}
+
+.carte-titres .etiquette,
+.carte-titre {
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
 }
 
 .carte-donnees {
@@ -669,8 +675,9 @@ body {
 
 .grille-champs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 0.8rem;
+  align-items: end;
 }
 
 .pleine-largeur {
@@ -714,6 +721,11 @@ body {
 .champ textarea {
   min-height: 72px;
   resize: vertical;
+}
+
+.champ input,
+.champ select {
+  height: 2.5rem;
 }
 
 select option {
@@ -855,7 +867,7 @@ select option {
   text-transform: uppercase;
 }
 
-.onglet:hover:not(:disabled) {
+.onglet:hover {
   color: var(--texte);
 }
 
@@ -871,11 +883,6 @@ select option {
   bottom: -1px;
   height: 3px;
   background: var(--accent-texte);
-}
-
-.onglet:disabled {
-  opacity: 0.35;
-  cursor: default;
 }
 
 .onglet-contenu {
@@ -1032,7 +1039,8 @@ select option {
   border-color: var(--accent-texte);
 }
 
-.piece img {
+.piece img,
+.fichier img {
   width: 44px;
   height: 44px;
   object-fit: cover;
@@ -1481,19 +1489,6 @@ select option {
   margin-top: 0.9rem;
 }
 
-.fichier img {
-  width: 44px;
-  height: 44px;
-  object-fit: cover;
-  display: block;
-  flex-shrink: 0;
-}
-
-.fichier .piece-icone {
-  width: 44px;
-  height: 44px;
-}
-
 .fichier .etiquette {
   white-space: nowrap;
 }
@@ -1529,9 +1524,4 @@ select option {
 
 .sauvegarde-bloc p {
   margin: 0;
-}
-
-/* Carte véhicule cliquable */
-.carte {
-  cursor: pointer;
 }
