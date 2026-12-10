@@ -1,9 +1,7 @@
 'use strict';
 
 (function () {
-    const { h, formatKm, formatDate, formatEuro } = MG;
-    const TYPE_LABEL = { moto: 'Moto', voiture: 'Voiture' };
-    const TYPE_ICON = { moto: '🏍️', voiture: '🚗' };
+    const { h, formatKm, formatDate, formatEuro, TYPE_LABEL, TYPE_ICON } = MG;
     const PAR_LABEL = { moi: 'Fait par moi', atelier: 'Atelier' };
     const ONGLETS = [
         { id: 'resume', label: 'Résumé' },
@@ -12,7 +10,6 @@
         { id: 'objectifs', label: 'Objectifs et pièces' },
         { id: 'documents', label: 'Documents' }
     ];
-    const ONGLETS_A_VENIR = [];
 
     let schema = null;
     let vehicle = null;
@@ -90,15 +87,6 @@
                         onglet = t.id;
                         render();
                     }
-                })
-            ),
-            ONGLETS_A_VENIR.map((label) =>
-                h('button', {
-                    type: 'button',
-                    class: 'onglet',
-                    disabled: true,
-                    title: 'Disponible dans une prochaine étape',
-                    text: label
                 })
             )
         );
@@ -294,7 +282,7 @@
             'select',
             {},
             h('option', { value: '', text: 'Tous' }),
-            h('option', { value: 'moi', text: 'Fait par moi' }),
+            h('option', { value: 'moi', text: 'Moi' }),
             h('option', { value: 'atelier', text: 'Atelier' })
         );
         const dmin = h('input', { type: 'date' });
@@ -426,7 +414,7 @@
     }
 
     function dernierTexte(plan) {
-        if (!plan.derniere_date) return 'Non suivi : aucun entretien rattaché';
+        if (!plan.derniere_date) return 'Aucun entretien rattaché';
         return `Dernier entretien : ${formatDate(plan.derniere_date)} · ${formatKm(plan.dernier_km)}`;
     }
 
@@ -449,15 +437,8 @@
                 })
             );
         }
-        if (lignes.length === 0) {
-            lignes.push(
-                h('p', {
-                    class: 'echeance-ligne',
-                    text: e.erreur
-                        ? `Données invalides : ${e.erreur}`
-                        : 'Aucun entretien rattaché : utilise « Marquer comme fait » pour activer le suivi.'
-                })
-            );
+        if (lignes.length === 0 && e.erreur) {
+            lignes.push(h('p', { class: 'echeance-ligne', text: `Données invalides : ${e.erreur}` }));
         }
 
         return h(

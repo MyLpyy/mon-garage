@@ -1,18 +1,7 @@
 'use strict';
 
 (function () {
-  const { h } = MG;
-
-  function field(label, control, extraClass) {
-    return h(
-      'label',
-      { class: `champ ${extraClass || ''}`.trim() },
-      h('span', { class: 'champ-label', text: label }),
-      control
-    );
-  }
-
-  const numberOrNull = (input) => (Number.isNaN(input.valueAsNumber) ? null : input.valueAsNumber);
+  const { h, field, numberOrNull } = MG;
 
   MG.openPlanForm = function openPlanForm({ vehicle, plan }) {
     return new Promise((resolve) => {

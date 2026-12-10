@@ -1,22 +1,13 @@
 'use strict';
 
 (function () {
-    const { h } = MG;
+    const { h, field } = MG;
     const MAX_FILES = 20;
 
     function todayIso() {
         const d = new Date();
         const p = (n) => String(n).padStart(2, '0');
         return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-    }
-
-    function field(label, control, extraClass) {
-        return h(
-            'label',
-            { class: `champ ${extraClass || ''}`.trim() },
-            h('span', { class: 'champ-label', text: label }),
-            control
-        );
     }
 
     MG.openLogForm = function openLogForm({ vehicle, log, suggestions, plan, preset }) {
@@ -161,12 +152,12 @@
                 }),
                 h('p', { class: 'muted', text: `${vehicle.marque} ${vehicle.modele}` }),
                 erreur,
+                field('Type', type, 'pleine-largeur'),
                 h(
                     'div',
                     { class: 'grille-champs' },
                     field('Date', date),
                     field('Kilométrage (km)', km),
-                    field('Type', type),
                     field('Coût (€)', cout),
                     field('Réalisé par', par)
                 ),
@@ -198,7 +189,7 @@
                 };
 
                 submitButton.disabled = true;
-                
+
                 let res;
                 if (editing) res = await window.api.logs.update(log.id, payload);
                 else if (plan) res = await window.api.plans.markDone(plan.id, payload);

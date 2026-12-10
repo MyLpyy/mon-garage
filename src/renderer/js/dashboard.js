@@ -1,13 +1,12 @@
 'use strict';
 
 (function () {
-  const { h, formatEuro, formatNombre } = MG;
+  const { h, formatEuro, formatNombre, pluriel, marquerMenu } = MG;
   const SVG_NS = 'http://www.w3.org/2000/svg';
   let filtre = null;
 
   const vue = () => document.getElementById('vue-dashboard');
   const vueGarage = () => document.getElementById('vue-garage');
-  const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
   function svg(tag, attrs, ...children) {
     const element = document.createElementNS(SVG_NS, tag);
@@ -20,15 +19,6 @@
       if (child) element.append(child);
     }
     return element;
-  }
-
-  function marquerMenu(actif) {
-    for (const [id, nom] of [['nav-garage', 'garage'], ['nav-dashboard', 'dashboard'], ['nav-sauvegarde', 'sauvegarde']]) {
-      const bouton = document.getElementById(id);
-      bouton.classList.toggle('actif', nom === actif);
-      if (nom === actif) bouton.setAttribute('aria-current', 'page');
-      else bouton.removeAttribute('aria-current');
-    }
   }
 
   /* ---------- Alertes ---------- */
